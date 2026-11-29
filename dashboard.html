@@ -22,7 +22,7 @@
     <link rel="stylesheet" href="jadwal.css?v=5">
     <link rel="stylesheet" href="pesan.css?v=6">
     <link rel="stylesheet" href="profil.css?v=1">
-    <link rel="stylesheet" href="ui.css?v=20">
+    <link rel="stylesheet" href="ui.css?v=21">
     <script src="https://unpkg.com/lucide@latest"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <script>
@@ -225,6 +225,41 @@
             </div>
             <div class="agenda-more"><span id="agendaInfo"></span><a href="jadwal.html" id="agendaMore">Lihat jadwal lengkap</a></div>
         </div>
+
+        <!-- MOBIL DINAS (khusus admin) -->
+        <section class="armada-dash khusus-admin" id="armadaDash" aria-labelledby="adTitle">
+            <div class="ad-head">
+                <div>
+                    <h3 id="adTitle">Mobil Dinas</h3>
+                    <p class="room-caption">Ringkasan pemakaian armada kampus</p>
+                </div>
+                <a href="armada.html#ringkasan" class="ad-link">Kelola <i data-lucide="arrow-right"></i></a>
+            </div>
+            <div class="ad-kpi">
+                <div class="ad-k"><span>Sedang jalan</span><b id="adJalan">-</b></div>
+                <div class="ad-k"><span>Menunggu</span><b id="adMenunggu">-</b></div>
+                <div class="ad-k"><span>Disetujui</span><b id="adSetuju">-</b></div>
+                <div class="ad-k"><span>Ditolak</span><b id="adTolak">-</b></div>
+            </div>
+            <div class="ad-grid">
+                <div class="ad-box">
+                    <h4>Perjalanan 14 hari terakhir</h4>
+                    <div class="ad-bars" id="adHari" role="img" aria-label="Grafik batang perjalanan per hari"></div>
+                </div>
+                <div class="ad-box">
+                    <h4>Per bulan (6 bulan)</h4>
+                    <div class="ad-bars" id="adBulan" role="img" aria-label="Grafik batang perjalanan per bulan"></div>
+                </div>
+                <div class="ad-box">
+                    <h4>Pemakaian per armada bulan ini</h4>
+                    <div class="ad-hbar" id="adArmada"></div>
+                </div>
+                <div class="ad-box">
+                    <h4>Pengajuan terbaru</h4>
+                    <ul class="ad-list" id="adTerbaru"><li>Memuat…</li></ul>
+                </div>
+            </div>
+        </section>
     </main>
 
 
@@ -285,6 +320,7 @@
     <script src="script.js?v=14"></script>
     <script src="ruang-hari-ini.js?v=9"></script>
     <script src="dashboard-ringkas.js?v=2"></script>
+    <script src="dashboard-armada.js?v=1"></script>
     <script>
         // Tombol tema gelap/terang
         (function () {

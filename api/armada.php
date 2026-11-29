@@ -66,6 +66,30 @@ try {
             keluar(['armada' => $armada, 'menunggu' => $menunggu]);
         }
 
+        if (isset($_GET['statistik'])) {
+            // Ringkasan untuk grafik dashboard: 6 bulan terakhir, 14 hari terakhir, per armada bulan ini, status total.
+            $bulan = []; $hari = [];
+            for ($i = 5; $i >= 0; $i--) { $k = date('Y-m', strtotime("first day of -$i month")); $bulan[$k] = 0; }
+            for ($i = 13; $i >= 0; $i--) { $hari[date('Y-m-d', strtotime("-$i day"))] = 0; }
+            $awal = array_key_first($bulan) . '-01';
+            $s = $pdo->prepare("SELECT armada_id, tanggal FROM pemakaian_armada WHERE status = 'disetujui' AND tanggal >= ?");
+            $s->execute([$awal]);
+            $perArmada = [];
+            foreach ($s->fetchAll() as $r) {
+                $b = substr($r['tanggal'], 0, 7);
+                if (isset($bulan[$b])) $bulan[$b]++;
+                if (isset($hari[$r['tanggal']])) $hari[$r['tanggal']]++;
+                if ($b === date('Y-m')) $perArmada[(int) $r['armada_id']] = ($perArmada[(int) $r['armada_id']] ?? 0) + 1;
+            }
+            $status = ['menunggu' => 0, 'disetujui' => 0, 'ditolak' => 0];
+            foreach ($pdo->query('SELECT status, COUNT(*) AS n FROM pemakaian_armada GROUP BY status')->fetchAll() as $t) if (isset($status[$t['status']])) $status[$t['status']] = (int) $t['n'];
+            $jalan = (int) $pdo->query("SELECT COUNT(*) FROM pemakaian_armada WHERE perjalanan = 'jalan'")->fetchColumn();
+            $terbaru = $pdo->query("SELECT p.id, p.tanggal, p.mulai, p.tujuan, p.pemohon, p.status, a.kode FROM pemakaian_armada p LEFT JOIN armada a ON a.id = p.armada_id ORDER BY p.id DESC LIMIT 5")->fetchAll();
+            $out = [];
+            foreach ($armada as $a) $out[] = ['id' => $a['id'], 'kode' => $a['kode'], 'nama' => $a['nama'], 'bulan_ini' => $perArmada[$a['id']] ?? 0];
+            keluar(['bulan' => $bulan, 'hari' => $hari, 'armada' => $out, 'status' => $status, 'jalan' => $jalan, 'terbaru' => $terbaru]);
+        }
+
         if (isset($_GET['lokasi'])) keluar(['kampus' => ambil_kampus($pdo), 'lokasi' => daftar_lokasi($pdo)]);
 
         if (isset($_GET['pantau'])) {
