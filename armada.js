@@ -239,7 +239,7 @@
         return janji[nama];
     }
     const muatExcelJs = () => muatPustaka('exceljs', 'ExcelJS', ['vendor/exceljs.min.js', 'https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js']);
-    const muatXlsx = () => muatPustaka('xlsx', 'XLSX', ['vendor/xlsx.full.min.js', 'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js']);
+    const muatXlsx = () => muatPustaka('xlsx', 'XLSX', ['vendor/xlsx.full.min.js', 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js', 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js']);
 
     // =====================================================================
     //  Ekspor Excel
