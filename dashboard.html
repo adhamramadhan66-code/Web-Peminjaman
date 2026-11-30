@@ -22,7 +22,7 @@
     <link rel="stylesheet" href="jadwal.css?v=5">
     <link rel="stylesheet" href="pesan.css?v=6">
     <link rel="stylesheet" href="profil.css?v=1">
-    <link rel="stylesheet" href="ui.css?v=21">
+    <link rel="stylesheet" href="ui.css?v=22">
     <script src="https://unpkg.com/lucide@latest"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <script>
@@ -135,11 +135,9 @@
             </div>
         </header>
 
-        <!-- VIDEO HERO (di atas dashboard). File: "vidssave.com MINI COMPRO TSU 1080P.mp4" di folder ini. -->
-        <section class="video-sec" id="videoSec" aria-label="Video profil TSU">
-            <video id="heroVideo" autoplay loop muted playsinline disablepictureinpicture preload="auto" tabindex="-1">
-                <source src="vidssave.com%20MINI%20COMPRO%20TSU%201080P.mp4" type="video/mp4">
-            </video>
+        <!-- FOTO HERO (di atas dashboard). File: bg-tsu.jpg di folder ini. -->
+        <section class="video-sec" id="videoSec" aria-label="Foto gedung TSU">
+            <img src="bg-tsu.jpg" alt="Gedung Tiga Serangkai University" id="heroFoto" fetchpriority="high">
         </section>
         <div class="hero-teks">
             <p class="hero-kampus">Tiga Serangkai University</p>
@@ -301,20 +299,11 @@
     </button>
 
     <script>
-        // Video hero: jalan otomatis (tanpa suara) dan berulang. Bila file video tidak ada, hero disembunyikan.
+        // Foto hero: bila file foto tidak ada, hero disembunyikan.
         (function () {
             const sec = document.getElementById('videoSec');
             const main = document.querySelector('main.main-content');
-            const v = document.getElementById('heroVideo');
-            v.muted = true; v.defaultMuted = true; v.setAttribute('muted', '');
-            sec.querySelector('source').addEventListener('error', () => { sec.hidden = true; main.classList.remove('ada-video'); });
-            const mulai = () => { const p = v.play(); if (p && p.catch) p.catch(() => {}); };
-            mulai();
-            v.addEventListener('canplay', mulai);
-            // Bila browser menahan autoplay, mulai pada interaksi pertama (klik/sentuh/gulir/tombol)
-            ['pointerdown', 'touchstart', 'keydown', 'wheel'].forEach(ev =>
-                window.addEventListener(ev, () => { if (v.paused) mulai(); }, { once: true, passive: true, capture: true }));
-            document.addEventListener('visibilitychange', () => { if (!document.hidden && v.paused) mulai(); });
+            document.getElementById('heroFoto').addEventListener('error', () => { sec.hidden = true; main.classList.remove('ada-video'); });
         })();
     </script>
     <script src="script.js?v=14"></script>

@@ -275,7 +275,7 @@ html[data-animasi="hemat"], html[data-animasi="hemat"] * , html[data-animasi="he
     -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 38%, rgba(0,0,0,.55) 66%, transparent 97%);
             mask-image: linear-gradient(to bottom, #000 0%, #000 38%, rgba(0,0,0,.55) 66%, transparent 97%); }
 .video-sec[hidden] { display: none; }
-.video-sec video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.video-sec video, .video-sec img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
 .video-sec::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(0,0,0,.55) 0%, rgba(0,0,0,0) 38%); }
 .main-content > .video-sec { animation: none !important; }      /* jangan ikut animasi naik milik elemen lain */
 .main-content > .header { position: relative; z-index: 3; }
