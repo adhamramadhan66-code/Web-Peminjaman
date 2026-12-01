@@ -147,7 +147,6 @@
     const daftarTitik = () => (kampus ? [{ nama: kampus.nama || 'Kampus TSU', alamat: '', lat: kampus.lat, lng: kampus.lng, kampus: true }] : []).concat(lokasi);
     function pilihLokasi(l) {
         setTujuan(l.lat, l.lng, l.alamat || l.nama);
-        if (inputs.tujuan && !inputs.tujuan.value.trim()) inputs.tujuan.value = l.nama;
         if (petaPilih) petaPilih.setZoom(16);
         gambarChip();
     }
@@ -200,10 +199,8 @@
             { k: 'tanggal_akhir', t: 'date', label: 'Sampai tanggal (bila lebih dari sehari)' },
             { k: 'mulai', t: 'time', label: 'Jam berangkat', wajib: true },
             { k: 'selesai', t: 'time', label: 'Jam kembali (kosong = sampai selesai)' },
-            { k: 'tujuan', t: 'text', label: 'Nama tujuan / keperluan', wajib: true, penuh: true, maks: 200 },
+            { k: 'tujuan', t: 'text', label: 'Keperluan', wajib: true, penuh: true, maks: 200 },
             { k: 'peserta', t: 'number', label: 'Jumlah penumpang' },
-            { k: 'sopir', t: 'select', label: 'Sopir', opsi: [['1', 'Dengan sopir'], ['0', 'Tanpa sopir']] },
-            { k: 'fasilitas', t: 'text', label: 'Keterangan tambahan', penuh: true, maks: 160 },
         ];
         const box = $('kFields'); box.textContent = ''; inputs = {};
         F.forEach((f) => {
@@ -223,7 +220,7 @@
         if (!pilihan) { $('kErr').textContent = 'Tentukan tujuan di peta (klik peta, cari alamat, atau tempel koordinat).'; $('kErr').className = 'form-err show'; return; }
         const btn = $('kSimpan'); btn.disabled = true;
         try {
-            await api(API, Object.assign({}, v, { aksi: 'ajukan', armada_id: Number(v.armada_id), sopir: v.sopir === '1', peserta: Number(v.peserta) || 0, tujuan_lat: pilihan.lat, tujuan_lng: pilihan.lng, tujuan_alamat: pilihan.alamat }));
+            await api(API, Object.assign({}, v, { aksi: 'ajukan', armada_id: Number(v.armada_id), peserta: Number(v.peserta) || 0, tujuan_lat: pilihan.lat, tujuan_lng: pilihan.lng, tujuan_alamat: pilihan.alamat }));
             toast('Pengajuan terkirim. Menunggu persetujuan admin.'); await muat(); pindah('riwayat');
         } catch (err) { $('kErr').textContent = err.message; $('kErr').className = 'form-err show'; window.scrollTo({ top: 0, behavior: 'smooth' }); }
         finally { btn.disabled = false; }
