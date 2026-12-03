@@ -35,3 +35,6 @@
     .list-tools .tools-right input[type="search"] { flex: 1 1 100%; width: 100%; }
     .list-tools .tools-right .btn { flex: 1 1 auto; justify-content: center; }
 }
+.akun-atau { display: flex; align-items: center; gap: .6rem; color: var(--text-muted); font-size: .78rem; margin: 1rem 0 .7rem; }
+.akun-atau::before, .akun-atau::after { content: ""; flex: 1; height: 1px; background: currentColor; opacity: .3; }
+.akun-btn-google { width: 100%; justify-content: center; display: inline-flex; align-items: center; gap: .5rem; }

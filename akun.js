@@ -45,16 +45,22 @@
 
     function buka(mode, a) {
         state.mode = mode; state.edit = a || null;
-        const g = mode === 'google', ubah = mode === 'ubah';
-        $('akunModalJudul').textContent = ubah ? 'Ubah akun' : g ? 'Tambah akun Google' : 'Tambah akun';
+        const ubah = mode === 'ubah';
         $('aNama').value = a ? a.nama : ''; $('aEmail').value = a ? a.email : ''; $('aEmail').disabled = ubah;
         $('aPeran').value = a && a.peran === 'admin' ? 'admin' : 'user';
         $('aPeran').querySelector('option[value="admin"]').hidden = !state.sayaUtama; $('aPeran').disabled = !!(a && a.utama); $('aSandi').value = '';
-        $('aSandiWrap').hidden = g || (ubah && a.google);
         $('aSandiLabel').textContent = ubah ? 'Kata sandi baru (kosongkan bila tidak diganti)' : 'Kata sandi';
-        $('aCatatan').textContent = g ? 'Masukkan email kampus (nim.nama@tsu.ac.id). Orang ini masuk dengan tombol Google, tanpa kata sandi.' : '';
-        $('aEmail').placeholder = g || mode === 'tambah' ? '24100001.nama@tsu.ac.id' : '';
-        $('aGalat').textContent = ''; $('akunModal').hidden = false; setTimeout(() => (ubah ? $('aNama') : g ? $('aEmail') : $('aNama')).focus(), 30);
+        aturMode();
+        $('aGalat').textContent = ''; $('akunModal').hidden = false; setTimeout(() => $('aNama').focus(), 30);
+    }
+    function aturMode() {
+        const g = state.mode === 'google', ubah = state.mode === 'ubah';
+        $('akunModalJudul').textContent = ubah ? 'Ubah akun' : g ? 'Tambah akun Google' : 'Tambah akun';
+        $('aSandiWrap').hidden = g || (ubah && state.edit && state.edit.google);
+        $('aCatatan').textContent = g ? 'Masukkan email kampus (nim.nama@tsu.ac.id). Orang ini masuk dengan tombol Google di halaman login, tanpa kata sandi.' : '';
+        $('aEmail').placeholder = ubah ? '' : '24100001.nama@tsu.ac.id';
+        $('aGoogleBlok').hidden = $('aGoogle').hidden = ubah;
+        $('aGoogleTeks').textContent = g ? 'Pakai kata sandi biasa' : 'Tambah dengan akun Google';
     }
     const tutup = () => { $('akunModal').hidden = true; };
 
@@ -77,7 +83,11 @@
     }
 
     $('btnTambah').addEventListener('click', () => buka('tambah'));
-    $('btnGoogle').addEventListener('click', () => buka('google'));
+    // Tombol Google ada di bagian bawah form: beralih antara "kata sandi" dan "akun Google" (tanpa kata sandi).
+    $('aGoogle').addEventListener('click', () => {
+        const g = state.mode !== 'google';
+        state.mode = g ? 'google' : 'tambah'; aturMode();
+    });
     $('aBatal').addEventListener('click', tutup);
     $('akunForm').addEventListener('submit', simpan);
     $('akunModal').addEventListener('mousedown', (e) => { if (e.target === $('akunModal')) tutup(); });

@@ -25,7 +25,7 @@
     <link rel="stylesheet" href="pesan.css?v=6">
     <link rel="stylesheet" href="profil.css?v=1">
     <link rel="stylesheet" href="ui.css?v=20">
-    <link rel="stylesheet" href="akun.css?v=2">
+    <link rel="stylesheet" href="akun.css?v=3">
     <script src="https://unpkg.com/lucide@latest"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <script>
@@ -144,7 +144,6 @@
                     <div class="seg" id="peranTabs" role="tablist" aria-label="Filter peran"></div>
                     <div class="tools-right">
                         <input class="in" type="search" id="fCari" placeholder="Cari nama / email" aria-label="Cari akun">
-                        <button type="button" class="btn" id="btnGoogle"><i data-lucide="mail-check"></i> Tambah akun Google</button>
                         <button type="button" class="btn primary" id="btnTambah"><i data-lucide="user-plus"></i> Tambah akun</button>
                     </div>
                 </div>
@@ -173,6 +172,8 @@
                     <p class="akun-ket" id="aCatatan"></p>
                     <p class="akun-galat" id="aGalat" role="alert"></p>
                     <div class="akun-aksi"><button type="button" class="btn" id="aBatal">Batal</button><button type="submit" class="btn primary" id="aSimpan">Simpan</button></div>
+                    <div class="akun-atau" id="aGoogleBlok"><span>atau</span></div>
+                    <button type="button" class="btn akun-btn-google" id="aGoogle"><i data-lucide="mail-check"></i> <span id="aGoogleTeks">Tambah dengan akun Google</span></button>
                 </form>
             </div>
         </div>
@@ -184,7 +185,7 @@
     <div class="toast" id="toast" role="status"></div>
 
     <script src="app.js?v=5"></script>
-    <script src="akun.js?v=2"></script>
+    <script src="akun.js?v=3"></script>
     <script src="pesan-notif.js?v=1"></script>
     <script src="profil.js?v=1"></script>
     <script src="ui.js?v=8"></script>
