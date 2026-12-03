@@ -38,3 +38,5 @@
 .akun-atau { display: flex; align-items: center; gap: .6rem; color: var(--text-muted); font-size: .78rem; margin: 1rem 0 .7rem; }
 .akun-atau::before, .akun-atau::after { content: ""; flex: 1; height: 1px; background: currentColor; opacity: .3; }
 .akun-btn-google { width: 100%; justify-content: center; display: inline-flex; align-items: center; gap: .5rem; }
+.akun-btn-google { border-radius: 999px; padding: .7rem 1rem; font-weight: 600; background: var(--surface-2); }
+.akun-btn-google .g-logo { flex: none; }

@@ -60,7 +60,8 @@
         $('aCatatan').textContent = g ? 'Masukkan email kampus (nim.nama@tsu.ac.id). Orang ini masuk dengan tombol Google di halaman login, tanpa kata sandi.' : '';
         $('aEmail').placeholder = ubah ? '' : '24100001.nama@tsu.ac.id';
         $('aGoogleBlok').hidden = $('aGoogle').hidden = ubah;
-        $('aGoogleTeks').textContent = g ? 'Pakai kata sandi biasa' : 'Tambah dengan akun Google';
+        $('aGoogleTeks').textContent = g ? 'Pakai kata sandi biasa' : 'Lanjutkan dengan Google';
+        $('aGoogle').querySelector('.g-logo').style.display = g ? 'none' : '';
     }
     const tutup = () => { $('akunModal').hidden = true; };
 
