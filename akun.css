@@ -1,0 +1,37 @@
+/* Kelola akun (admin) */
+.akun-tbl td { vertical-align: middle; }
+.akun-tbl td.aksi { text-align: right; white-space: nowrap; }
+.chip-peran { display: inline-block; font-size: .72rem; padding: .15rem .6rem; border-radius: 999px; background: var(--surface-3); }
+.chip-peran.admin { background: rgba(245,158,11,.15); color: #f59e0b; }
+.chip-peran.pemohon { background: rgba(16,185,129,.15); color: var(--green); }
+.chip-peran.pengguna { background: rgba(96,165,250,.15); color: #60a5fa; }
+.akun-google { margin-top: 1rem; }
+.akun-google .field { margin: .75rem 0; max-width: 560px; }
+.akun-google label, .modal-akun label { display: block; font-size: .8rem; color: var(--text-muted); margin-bottom: .35rem; }
+.akun-google input, .modal-akun input, .modal-akun select { width: 100%; box-sizing: border-box; }
+.akun-aksi { display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; }
+.akun-ket { font-size: .8rem; color: var(--text-muted); margin: 0; }
+.akun-galat { color: var(--red); font-size: .82rem; margin: .4rem 0 0; min-height: 1rem; }
+.akun-bantu { margin-top: 1rem; font-size: .85rem; color: var(--text-muted); }
+.akun-bantu summary { cursor: pointer; }
+.akun-bantu ol { padding-left: 1.2rem; line-height: 1.7; }
+.akun-bantu code { background: var(--surface-3); padding: .1rem .4rem; border-radius: .3rem; word-break: break-all; }
+.modal-akun { position: fixed; inset: 0; z-index: 220; background: rgba(0,0,0,.6); display: flex; align-items: center; justify-content: center; padding: 1rem; }
+.modal-akun[hidden] { display: none; }
+.modal-akun-isi { background: var(--card-bg); border-radius: 1rem; box-shadow: 0 0 0 1px var(--border-color); padding: 1.25rem; width: 100%; max-width: 440px; max-height: 92vh; overflow: auto; }
+.modal-akun-isi h3 { margin: 0 0 1rem; }
+.modal-akun .field { margin-bottom: .8rem; }
+.modal-akun .akun-aksi { justify-content: flex-end; margin-top: .8rem; }
+@media (max-width: 760px) {
+    .akun-tbl thead { display: none; }
+    .akun-tbl, .akun-tbl tbody, .akun-tbl tr, .akun-tbl td { display: block; width: 100%; box-sizing: border-box; }
+    .akun-tbl tr { padding: .75rem; margin-bottom: .6rem; border-radius: .75rem; box-shadow: 0 0 0 1px var(--border-color); }
+    .akun-tbl td { padding: .15rem 0; border: 0; }
+    .akun-tbl td.aksi { text-align: left; margin-top: .4rem; }
+}
+.modal-akun [hidden] { display: none !important; }
+@media (max-width: 760px) {
+    .list-tools .tools-right { flex-wrap: wrap; width: 100%; }
+    .list-tools .tools-right input[type="search"] { flex: 1 1 100%; width: 100%; }
+    .list-tools .tools-right .btn { flex: 1 1 auto; justify-content: center; }
+}

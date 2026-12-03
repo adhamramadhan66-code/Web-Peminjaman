@@ -4,11 +4,14 @@
  *   GET  api/auth.php                          -> { pengguna } akun yang sedang masuk (401 bila belum)
  *   POST api/auth.php {aksi: masuk,  email, sandi}
  *   POST api/auth.php {aksi: daftar, nama, email, sandi}   -> membuat akun "pengguna" lalu langsung masuk
+ *   POST api/auth.php {aksi: google, credential}           -> masuk dengan akun Google kampus (@tsu.ac.id); akun baru = pemohon
+ *   GET  api/auth.php?google=1                              -> {client_id, domain} (publik)
  *   POST api/auth.php {aksi: keluar}
  * Akun yang mendaftar sendiri berperan "pengguna" atau "pemohon" (pemohon mobil dinas, bila {peran: pemohon} dikirim). Peran "admin" hanya bisa diberikan
  * lewat database (kolom peran di tabel pengguna).
  */
 require __DIR__ . '/sesi.php';
+require __DIR__ . '/google_util.php';
 
 const SANDI_MIN = 8;
 const SANDI_MAKS = 72;     // batas aman bcrypt
@@ -27,6 +30,9 @@ function mulai_sesi_akun(array $r): void
 }
 
 try {
+    if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['google'])) {   // publik: dipakai halaman login untuk tombol Google
+        kirim_json(['client_id' => google_client_id(db()), 'domain' => DOMAIN_KAMPUS]);
+    }
     if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         $p = pengguna_sekarang();
         if (!$p) kirim_json(['error' => 'Belum masuk.', 'login' => true], 401);
@@ -68,6 +74,7 @@ try {
             if ($s->fetchColumn()) kirim_json(['error' => 'Email ini sudah terdaftar. Silakan masuk.'], 409);
 
             $peranBaru = ($in['peran'] ?? '') === 'pemohon' ? 'pemohon' : 'pengguna';   // "admin" tidak pernah bisa dipilih dari sini
+            if ($peranBaru === 'pemohon' && !email_kampus($email)) kirim_json(['error' => 'Mobil dinas hanya untuk akun kampus (nim.nama@' . DOMAIN_KAMPUS . '). Gunakan email kampus atau tombol Google.'], 422);
             try {
                 $pdo->prepare('INSERT INTO pengguna (nama, email, sandi, peran, dibuat) VALUES (?, ?, ?, ?, ?)')
                     ->execute([$nama, $email, password_hash($sandi, PASSWORD_DEFAULT), $peranBaru, date('Y-m-d H:i:s')]);
@@ -77,6 +84,20 @@ try {
                 throw $e;
             }
             $r = ['id' => (int) $pdo->lastInsertId(), 'nama' => $nama, 'email' => $email, 'peran' => $peranBaru];
+            mulai_sesi_akun($r);
+            kirim_json(['ok' => true, 'pengguna' => data_pengguna($r)]);
+
+        case 'google':
+            $hasil = google_verifikasi((string) ($in['credential'] ?? ''), google_client_id($pdo));
+            if (is_string($hasil)) kirim_json(['error' => $hasil], 401);
+            $s = $pdo->prepare('SELECT id, nama, email, peran FROM pengguna WHERE email = ?');
+            $s->execute([$hasil['email']]);
+            $r = $s->fetch();
+            if (!$r) {   // akun kampus pertama kali masuk: dibuatkan akun pemohon mobil dinas
+                $pdo->prepare('INSERT INTO pengguna (nama, email, sandi, peran, google, dibuat) VALUES (?, ?, ?, ?, 1, ?)')
+                    ->execute([$hasil['nama'], $hasil['email'], password_hash(bin2hex(random_bytes(16)), PASSWORD_DEFAULT), 'pemohon', date('Y-m-d H:i:s')]);
+                $r = ['id' => (int) $pdo->lastInsertId(), 'nama' => $hasil['nama'], 'email' => $hasil['email'], 'peran' => 'pemohon'];
+            }
             mulai_sesi_akun($r);
             kirim_json(['ok' => true, 'pengguna' => data_pengguna($r)]);
 

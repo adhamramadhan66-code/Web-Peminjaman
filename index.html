@@ -98,6 +98,13 @@
     .box.ruang .tab-hp .t1, .box.mobil .tab-hp .t2 { background: var(--card); color: var(--ink); box-shadow: 0 1px 6px rgba(0,0,0,.2); }
     .box.ke-kiri .geser, .box.ke-kanan .geser { animation: none; }
   }
+
+  .google-blok { margin-top: .9rem; text-align: center; }
+  .google-blok .atau { display: flex; align-items: center; gap: .6rem; color: var(--muted, #9ca3af); font-size: .78rem; margin-bottom: .7rem; }
+  .google-blok .atau::before, .google-blok .atau::after { content: ""; flex: 1; height: 1px; background: currentColor; opacity: .3; }
+  .google-tombol { display: flex; justify-content: center; min-height: 40px; }
+  .google-ket { font-size: .72rem; opacity: .75; margin: .5rem 0 0; }
+  .google-ket.galat { color: #ef4444; opacity: 1; }
   @media (prefers-reduced-motion: reduce) { .box, .box .geser { animation: none !important; } .pane, .isi-geser { transition: none !important; } }
 </style>
 </head>
@@ -136,6 +143,11 @@
         <p class="pesan" role="alert" aria-live="polite"></p>
         <button class="kirim" type="submit"><span data-label>Masuk</span></button>
       </form>
+      <div class="google-blok" id="googleBlok" hidden>
+        <div class="atau"><span>atau</span></div>
+        <div id="googleTombol" class="google-tombol"></div>
+        <p class="google-ket">Gunakan akun Google kampus <b>nim.nama@tsu.ac.id</b></p>
+      </div>
       <p class="ganti"><span data-modeteks>Belum punya akun?</span> <a href="#" data-modelink>Daftar</a></p>
       <p class="demo">Akun demo admin: <b>admin@tsu.ac.id</b><br>Akun demo pemohon: <b>pemohon@tsu.ac.id</b><br>Kata sandi: <b>tsu12345</b></p>
     </section>
@@ -217,6 +229,36 @@
     });
   }
   pasang(document.getElementById('paneRuang')); pasang(document.getElementById('paneMobil'));
+
+  // Masuk dengan Google (akun kampus). Tombol hanya muncul bila admin sudah mengisi Client ID di Kelola Akun.
+  (function () {
+    var blok = document.getElementById('googleBlok'), ket = blok && blok.querySelector('.google-ket');
+    if (!blok) return;
+    function galat(t) { ket.textContent = t; ket.classList.add('galat'); }
+    async function sukses(resp) {
+      ket.classList.remove('galat'); ket.textContent = 'Memeriksa akun Google…';
+      var res, data = null;
+      try { res = await fetch('api/auth.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ aksi: 'google', credential: resp.credential }) }); try { data = await res.json(); } catch (x) {} }
+      catch (x) { galat('Tidak dapat terhubung ke server.'); return; }
+      if (!res.ok || !data || !data.pengguna) { galat((data && data.error) || 'Masuk dengan Google gagal.'); return; }
+      var p = data.pengguna;
+      try { sessionStorage.setItem(KEY, JSON.stringify({ id: p.id, email: p.email, name: p.nama, peran: p.peran })); }
+      catch (x) { galat('Sesi tidak dapat disimpan oleh browser.'); return; }
+      ket.textContent = 'Login berhasil. Membuka halaman Anda...';
+      location.replace(tujuan(p.peran));
+    }
+    fetch('api/auth.php?google=1', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (c) {
+      if (!c || !c.client_id) return;
+      var sk = document.createElement('script'); sk.src = 'https://accounts.google.com/gsi/client'; sk.async = true; sk.defer = true;
+      sk.onload = function () {
+        if (!window.google || !google.accounts) return;
+        google.accounts.id.initialize({ client_id: c.client_id, callback: sukses, hd: c.domain, ux_mode: 'popup' });
+        google.accounts.id.renderButton(document.getElementById('googleTombol'), { theme: 'outline', size: 'large', text: 'signin_with', shape: 'pill', width: 260, locale: 'id' });
+        blok.hidden = false;
+      };
+      document.head.appendChild(sk);
+    }).catch(function () {});
+  })();
 })();
 </script>
 </body>
