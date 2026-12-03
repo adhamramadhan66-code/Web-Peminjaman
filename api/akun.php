@@ -76,6 +76,14 @@ try {
             if ($ada($email)) kirim_json(['error' => 'Email ini sudah terdaftar.'], 409);
             kirim_json(['ok' => true, 'id' => $tambah($nama, $email, $peran, bin2hex(random_bytes(16)), 1)]);
 
+        case 'tambah_google_token':   // admin memilih akun lewat jendela "Pilih akun" Google; email & nama diambil dari token yang terverifikasi
+            $h = google_verifikasi((string) ($in['credential'] ?? ''), google_client_id($pdo));
+            if (is_string($h)) kirim_json(['error' => $h], 422);
+            $peran = peran_dari_pilihan((string) ($in['peran'] ?? 'user'), $h['email']);
+            if ($peran === 'admin' && !$saya_utama) kirim_json(['error' => 'Hanya admin utama yang dapat menambah admin.'], 403);
+            if ($ada($h['email'])) kirim_json(['error' => $h['email'] . ' sudah terdaftar.'], 409);
+            kirim_json(['ok' => true, 'id' => $tambah($h['nama'], $h['email'], $peran, bin2hex(random_bytes(16)), 1), 'email' => $h['email']]);
+
         case 'ubah':
             $id = (int) ($in['id'] ?? 0);
             $s = $pdo->prepare('SELECT id, nama, email, peran FROM pengguna WHERE id = ?'); $s->execute([$id]);

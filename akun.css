@@ -40,3 +40,5 @@
 .akun-btn-google { width: 100%; justify-content: center; display: inline-flex; align-items: center; gap: .5rem; }
 .akun-btn-google { border-radius: 999px; padding: .7rem 1rem; font-weight: 600; background: var(--surface-2); }
 .akun-btn-google .g-logo { flex: none; }
+.google-resmi { display: flex; justify-content: center; min-height: 44px; }
+.google-resmi[hidden] { display: none; }

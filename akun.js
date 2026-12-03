@@ -5,7 +5,7 @@
     const $ = (id) => document.getElementById(id);
     const API = 'api/akun.php';
     const label = (a) => a.peran === 'admin' ? (a.utama ? 'Admin utama' : 'Admin') : 'User';
-    const state = { akun: [], saya: 0, sayaUtama: false, filter: 'semua', cari: '', mode: 'tambah', google: false, edit: null };
+    const state = { gid: '', gsiMuat: false, akun: [], saya: 0, sayaUtama: false, filter: 'semua', cari: '', mode: 'tambah', google: false, edit: null };
 
     function render() {
         const q = state.cari.trim().toLowerCase();
@@ -38,7 +38,7 @@
     async function muat() {
         try {
             const d = await api(API);
-            state.akun = d.akun; state.saya = d.saya; state.sayaUtama = d.saya_utama;
+            state.akun = d.akun; state.saya = d.saya; state.sayaUtama = d.saya_utama; state.gid = d.google.client_id || '';
             render();
         } catch (err) { toast(err.message, true); }
     }
@@ -53,6 +53,26 @@
         aturMode();
         $('aGalat').textContent = ''; $('akunModal').hidden = false; setTimeout(() => $('aNama').focus(), 30);
     }
+    // Tombol Google resmi: membuka jendela "Pilih akun" Google; akun @tsu.ac.id yang dipilih langsung ditambahkan.
+    function pasangGoogleResmi() {
+        const kotak = $('aGoogleResmi');
+        if (!state.gid || state.mode === 'ubah') { kotak.hidden = true; return; }
+        const siap = () => {
+            if (!window.google || !google.accounts) return;
+            google.accounts.id.initialize({ client_id: state.gid, hd: 'tsu.ac.id', ux_mode: 'popup', callback: async (resp) => {
+                $('aGalat').textContent = '';
+                try { const r = await api(API, { aksi: 'tambah_google_token', credential: resp.credential, peran: $('aPeran').value }); tutup(); toast('Akun ' + r.email + ' ditambahkan.'); await muat(); }
+                catch (err) { $('aGalat').textContent = err.message; }
+            } });
+            kotak.textContent = '';
+            google.accounts.id.renderButton(kotak, { theme: 'filled_black', size: 'large', shape: 'pill', text: 'continue_with', width: 360, locale: 'id' });
+            kotak.hidden = false; $('aGoogle').hidden = true;
+        };
+        if (window.google && window.google.accounts) return siap();
+        if (state.gsiMuat) return;
+        state.gsiMuat = true;
+        const sk = document.createElement('script'); sk.src = 'https://accounts.google.com/gsi/client'; sk.async = true; sk.onload = siap; document.head.appendChild(sk);
+    }
     function aturMode() {
         const g = state.mode === 'google', ubah = state.mode === 'ubah';
         $('akunModalJudul').textContent = ubah ? 'Ubah akun' : g ? 'Tambah akun Google' : 'Tambah akun';
@@ -62,6 +82,7 @@
         $('aGoogleBlok').hidden = $('aGoogle').hidden = ubah;
         $('aGoogleTeks').textContent = g ? 'Pakai kata sandi biasa' : 'Lanjutkan dengan Google';
         $('aGoogle').querySelector('.g-logo').style.display = g ? 'none' : '';
+        $('aGoogleResmi').hidden = true; if (state.gid && !ubah) pasangGoogleResmi();
     }
     const tutup = () => { $('akunModal').hidden = true; };
 
