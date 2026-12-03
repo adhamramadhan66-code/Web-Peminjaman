@@ -13,6 +13,8 @@ function email_kampus(string $email): bool
 
 function google_client_id(PDO $pdo): string
 {
+    // Cara utama: berkas api/config_google.php berisi  <?php const GOOGLE_CLIENT_ID = '...';  (diisi sekali oleh pengelola web)
+    if (is_file(__DIR__ . '/config_google.php')) { require_once __DIR__ . '/config_google.php'; if (defined('GOOGLE_CLIENT_ID') && trim((string) GOOGLE_CLIENT_ID) !== '') return trim((string) GOOGLE_CLIENT_ID); }
     $s = $pdo->prepare("SELECT nilai FROM pengaturan WHERE kunci = 'google_client_id'");
     $s->execute();
     return trim((string) $s->fetchColumn());

@@ -13,17 +13,26 @@ require __DIR__ . '/google_util.php';
 
 const PERAN_AKUN = ['admin', 'pengguna', 'pemohon'];
 
+/** "user" (pilihan di layar) -> pemohon bila email kampus (boleh mobil dinas), selain itu pengguna ruang. */
+function peran_dari_pilihan(string $pilih, string $email): string
+{
+    if ($pilih === 'user') return email_kampus($email) ? 'pemohon' : 'pengguna';
+    return $pilih;
+}
+
 function rapi(string $v, int $maks): string { return mb_substr(trim(preg_replace('/\s+/u', ' ', $v)), 0, $maks); }
 
 try {
     $pdo = db();
     $admin = butuh_admin();
+    $utamaId = (int) $pdo->query("SELECT MIN(id) FROM pengguna WHERE peran = 'admin'")->fetchColumn();   // admin utama = admin pertama
+    $saya_utama = $admin['id'] === $utamaId;
 
     if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         $akun = $pdo->query('SELECT id, nama, email, peran, google, dibuat FROM pengguna ORDER BY CASE peran WHEN \'admin\' THEN 0 WHEN \'pemohon\' THEN 1 ELSE 2 END, nama')->fetchAll();
-        foreach ($akun as &$a) { $a['id'] = (int) $a['id']; $a['google'] = (int) $a['google'] === 1; }
+        foreach ($akun as &$a) { $a['id'] = (int) $a['id']; $a['google'] = (int) $a['google'] === 1; $a['utama'] = $a['id'] === $utamaId; }
         unset($a);
-        kirim_json(['akun' => $akun, 'google' => ['client_id' => google_client_id($pdo), 'domain' => DOMAIN_KAMPUS], 'saya' => $admin['id']]);
+        kirim_json(['akun' => $akun, 'google' => ['client_id' => google_client_id($pdo), 'domain' => DOMAIN_KAMPUS], 'saya' => $admin['id'], 'saya_utama' => $saya_utama]);
     }
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') kirim_json(['error' => 'Metode tidak didukung.'], 405);
     $in = json_decode(file_get_contents('php://input') ?: '', true);
@@ -45,19 +54,21 @@ try {
         case 'tambah':
             $nama = rapi((string) ($in['nama'] ?? ''), 80);
             $email = mb_strtolower(trim((string) ($in['email'] ?? '')));
-            $peran = (string) ($in['peran'] ?? 'pemohon');
+            $peran = (string) ($in['peran'] ?? 'user');
             $sandi = (string) ($in['sandi'] ?? '');
             if (mb_strlen($nama) < 2) kirim_json(['error' => 'Nama lengkap minimal 2 karakter.'], 422);
             if (!filter_var($email, FILTER_VALIDATE_EMAIL) || mb_strlen($email) > 120) kirim_json(['error' => 'Alamat email tidak valid.'], 422);
+            $peran = peran_dari_pilihan($peran, $email);
             if (!in_array($peran, PERAN_AKUN, true)) kirim_json(['error' => 'Peran tidak dikenal.'], 422);
-            if ($peran === 'pemohon' && !email_kampus($email)) kirim_json(['error' => 'Akun mobil dinas harus memakai email kampus (@' . DOMAIN_KAMPUS . ').'], 422);
+            if ($peran === 'admin' && !$saya_utama) kirim_json(['error' => 'Hanya admin utama yang dapat menambah admin.'], 403);
             if (mb_strlen($sandi) < 8 || strlen($sandi) > 72) kirim_json(['error' => 'Kata sandi 8 sampai 72 karakter.'], 422);
             if ($ada($email)) kirim_json(['error' => 'Email ini sudah terdaftar.'], 409);
             kirim_json(['ok' => true, 'id' => $tambah($nama, $email, $peran, $sandi, 0)]);
 
         case 'tambah_google':
             $email = mb_strtolower(trim((string) ($in['email'] ?? '')));
-            $peran = (string) ($in['peran'] ?? 'pemohon');
+            $peran = peran_dari_pilihan((string) ($in['peran'] ?? 'user'), $email);
+            if ($peran === 'admin' && !$saya_utama) kirim_json(['error' => 'Hanya admin utama yang dapat menambah admin.'], 403);
             if (!email_kampus($email)) kirim_json(['error' => 'Email harus berakhiran @' . DOMAIN_KAMPUS . ' (contoh 24100001.adham@' . DOMAIN_KAMPUS . ').'], 422);
             if (!in_array($peran, PERAN_AKUN, true)) kirim_json(['error' => 'Peran tidak dikenal.'], 422);
             $nama = rapi((string) ($in['nama'] ?? ''), 80);
@@ -71,13 +82,14 @@ try {
             $r = $s->fetch();
             if (!$r) kirim_json(['error' => 'Akun tidak ditemukan.'], 404);
             $nama = array_key_exists('nama', $in) ? rapi((string) $in['nama'], 80) : $r['nama'];
-            $peran = array_key_exists('peran', $in) ? (string) $in['peran'] : $r['peran'];
+            $peran = array_key_exists('peran', $in) ? peran_dari_pilihan((string) $in['peran'], $r['email']) : $r['peran'];
             if (mb_strlen($nama) < 2) kirim_json(['error' => 'Nama lengkap minimal 2 karakter.'], 422);
             if (!in_array($peran, PERAN_AKUN, true)) kirim_json(['error' => 'Peran tidak dikenal.'], 422);
-            if ($peran === 'pemohon' && !email_kampus($r['email'])) kirim_json(['error' => 'Akun mobil dinas harus memakai email kampus (@' . DOMAIN_KAMPUS . ').'], 422);
+            if (($r['peran'] === 'admin' || $peran === 'admin') && !$saya_utama && $id !== $admin['id']) kirim_json(['error' => 'Hanya admin utama yang dapat mengubah admin.'], 403);
+            if ($peran === 'admin' && $r['peran'] !== 'admin' && !$saya_utama) kirim_json(['error' => 'Hanya admin utama yang dapat menambah admin.'], 403);
             if ($r['peran'] === 'admin' && $peran !== 'admin') {
+                if ($id === $utamaId) kirim_json(['error' => 'Admin utama tidak dapat diturunkan perannya.'], 422);
                 if ($id === $admin['id']) kirim_json(['error' => 'Anda tidak dapat menurunkan peran akun Anda sendiri.'], 422);
-                if ((int) $pdo->query("SELECT COUNT(*) FROM pengguna WHERE peran = 'admin'")->fetchColumn() <= 1) kirim_json(['error' => 'Harus ada minimal satu admin.'], 422);
             }
             $pdo->prepare('UPDATE pengguna SET nama = ?, peran = ? WHERE id = ?')->execute([$nama, $peran, $id]);
             if (!empty($in['sandi'])) {
@@ -90,14 +102,16 @@ try {
         case 'hapus':
             $id = (int) ($in['id'] ?? 0);
             if ($id === $admin['id']) kirim_json(['error' => 'Anda tidak dapat menghapus akun yang sedang dipakai.'], 422);
+            if ($id === $utamaId) kirim_json(['error' => 'Admin utama tidak dapat dihapus.'], 422);
             $s = $pdo->prepare('SELECT peran FROM pengguna WHERE id = ?'); $s->execute([$id]);
             $peran = $s->fetchColumn();
             if ($peran === false) kirim_json(['error' => 'Akun tidak ditemukan.'], 404);
-            if ($peran === 'admin' && (int) $pdo->query("SELECT COUNT(*) FROM pengguna WHERE peran = 'admin'")->fetchColumn() <= 1) kirim_json(['error' => 'Harus ada minimal satu admin.'], 422);
+            if ($peran === 'admin' && !$saya_utama) kirim_json(['error' => 'Hanya admin utama yang dapat menghapus admin.'], 403);
             $pdo->prepare('DELETE FROM pengguna WHERE id = ?')->execute([$id]);
             kirim_json(['ok' => true]);
 
         case 'client_id':
+            if (!$saya_utama) kirim_json(['error' => 'Hanya admin utama.'], 403);
             $cid = trim((string) ($in['client_id'] ?? ''));
             if ($cid !== '' && !preg_match('/^[A-Za-z0-9._-]{10,200}$/', $cid)) kirim_json(['error' => 'Client ID tidak valid (contoh: 1234-abc.apps.googleusercontent.com).'], 422);
             google_simpan_client_id($pdo, $cid);

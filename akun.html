@@ -25,7 +25,7 @@
     <link rel="stylesheet" href="pesan.css?v=6">
     <link rel="stylesheet" href="profil.css?v=1">
     <link rel="stylesheet" href="ui.css?v=20">
-    <link rel="stylesheet" href="akun.css?v=1">
+    <link rel="stylesheet" href="akun.css?v=2">
     <script src="https://unpkg.com/lucide@latest"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <script>
@@ -138,7 +138,7 @@
             <section class="panel">
                 <div class="list-head">
                     <h3>Daftar akun</h3>
-                    <p id="akunInfo">Admin, pengguna ruang, dan pemohon mobil dinas.</p>
+                    <p id="akunInfo">Admin utama, admin tambahan, dan user.</p>
                 </div>
                 <div class="list-tools">
                     <div class="seg" id="peranTabs" role="tablist" aria-label="Filter peran"></div>
@@ -155,27 +155,6 @@
                     </table>
                 </div>
             </section>
-
-            <section class="panel akun-google">
-                <div class="list-head">
-                    <h3>Masuk dengan Google</h3>
-                    <p>Hanya akun Google kampus (<b>nim.nama@tsu.ac.id</b>) yang diterima. Akun baru yang masuk lewat Google otomatis menjadi pemohon mobil dinas.</p>
-                </div>
-                <div class="field">
-                    <label for="gClient">Google Client ID</label>
-                    <input class="in" id="gClient" type="text" placeholder="1234567890-abc.apps.googleusercontent.com" autocomplete="off" spellcheck="false">
-                </div>
-                <div class="akun-aksi"><button type="button" class="btn primary" id="gSimpan">Simpan Client ID</button><span id="gStatus" class="akun-ket"></span></div>
-                <details class="akun-bantu">
-                    <summary>Cara mendapatkan Client ID</summary>
-                    <ol>
-                        <li>Buka <b>console.cloud.google.com</b> &rarr; buat proyek &rarr; <b>APIs &amp; Services</b> &rarr; <b>Credentials</b>.</li>
-                        <li><b>Create credentials</b> &rarr; <b>OAuth client ID</b> &rarr; jenis <b>Web application</b>.</li>
-                        <li>Pada <b>Authorized JavaScript origins</b> isi alamat web ini (mis. <code id="gOrigin"></code>).</li>
-                        <li>Salin <b>Client ID</b> ke kolom di atas, lalu simpan.</li>
-                    </ol>
-                </details>
-            </section>
         </div>
 
         <div class="modal-akun" id="akunModal" role="dialog" aria-modal="true" aria-labelledby="akunModalJudul" hidden>
@@ -186,8 +165,7 @@
                     <div class="field"><label for="aEmail">Email</label><input class="in" id="aEmail" type="email" maxlength="120" autocomplete="off" placeholder="24100001.nama@tsu.ac.id"></div>
                     <div class="field"><label for="aPeran">Peran</label>
                         <select class="in" id="aPeran">
-                            <option value="pemohon">Pemohon mobil dinas</option>
-                            <option value="pengguna">Pengguna ruang</option>
+                            <option value="user">User (mahasiswa / dosen / staf)</option>
                             <option value="admin">Admin</option>
                         </select>
                     </div>
@@ -206,7 +184,7 @@
     <div class="toast" id="toast" role="status"></div>
 
     <script src="app.js?v=5"></script>
-    <script src="akun.js?v=1"></script>
+    <script src="akun.js?v=2"></script>
     <script src="pesan-notif.js?v=1"></script>
     <script src="profil.js?v=1"></script>
     <script src="ui.js?v=8"></script>
