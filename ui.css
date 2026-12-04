@@ -553,3 +553,36 @@ button.nav-induk .caret { margin-left: auto; width: 0; height: 16px; opacity: 0;
     .ad-grid { grid-template-columns: 1fr; }
     .ad-bars { height: 110px; }
 }
+
+/* ---------- sidebar tertutup: petunjuk kategori ---------- */
+.nav-tip { position: fixed; z-index: 400; padding: .35rem .7rem; border-radius: .55rem; font-size: .8rem; font-weight: 600; white-space: nowrap; pointer-events: none; background: #0b1f19; color: #ecfdf5; box-shadow: 0 6px 20px rgba(0,0,0,.35), 0 0 0 1px rgba(110,231,183,.25); }
+.nav-tip::before { content: ""; position: absolute; left: -5px; top: 50%; width: 9px; height: 9px; margin-top: -4.5px; transform: rotate(45deg); background: #0b1f19; box-shadow: -1px 1px 0 rgba(110,231,183,.25); }
+.nav-flyout { position: fixed; z-index: 410; min-width: 200px; padding: .4rem; border-radius: .9rem; background: #0b1f19; color: #ecfdf5; box-shadow: 0 14px 40px rgba(0,0,0,.45), 0 0 0 1px rgba(110,231,183,.25); animation: flyMasuk .14s ease-out; }
+.nav-flyout[hidden], .nav-tip[hidden] { display: none; }
+@keyframes flyMasuk { from { opacity: 0; transform: translateX(-6px); } to { opacity: 1; transform: none; } }
+.nav-fly-judul { padding: .45rem .7rem .35rem; font-size: .68rem; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: #6ee7b7; }
+.nav-fly-item { display: flex; align-items: center; gap: .7rem; padding: .55rem .7rem; border-radius: .6rem; color: rgba(236,253,245,.88); text-decoration: none; font-size: .88rem; font-weight: 500; }
+.nav-fly-item svg { width: 18px; height: 18px; flex: none; }
+.nav-fly-item:hover, .nav-fly-item:focus-visible { background: rgba(255,255,255,.1); color: #fff; outline: none; }
+.nav-fly-item.active { background: rgba(110,231,183,.16); color: #fff; box-shadow: inset 3px 0 0 #6ee7b7; }
+@media (max-width: 768px) { .nav-tip, .nav-flyout { display: none !important; } }
+
+@media (min-width: 769px) {
+    /* tanda panah kecil pada ikon grup (hanya saat sidebar tertutup) */
+    html:not(.sb-buka) .sidebar:not(.expanded) .nav-group > button.nav-induk::after {
+        content: ""; position: absolute; right: 7px; top: 50%; width: 6px; height: 6px; margin-top: -3px;
+        border-top: 2px solid currentColor; border-right: 2px solid currentColor; transform: rotate(45deg); opacity: .55; transition: opacity .15s, transform .15s;
+    }
+    html:not(.sb-buka) .sidebar:not(.expanded) .nav-group > button.nav-induk:hover::after,
+    html:not(.sb-buka) .sidebar:not(.expanded) .nav-group > button.nav-induk.fly-buka::after { opacity: 1; transform: translateX(2px) rotate(45deg); }
+    html:not(.sb-buka) .sidebar:not(.expanded) .nav-group > button.nav-induk.fly-buka { background-color: rgba(255,255,255,.14); color: #fff; }
+    /* grup yang berisi halaman aktif tampak menyala, seperti menu aktif lain */
+    html:not(.sb-buka) .sidebar:not(.expanded) .nav-group:has(.nav-sub.active) > button.nav-induk { background-color: rgba(255,255,255,.13); color: #fff; }
+    html:not(.sb-buka) .sidebar:not(.expanded) .nav-group:has(.nav-sub.active) > button.nav-induk .icon { color: #6ee7b7; }
+    html:not(.sb-buka) .sidebar:not(.expanded) .nav-group:has(.nav-sub.active) > button.nav-induk::before { content: ""; position: absolute; left: -.9rem; top: 22%; bottom: 22%; width: 4px; border-radius: 0 4px 4px 0; background: #6ee7b7; box-shadow: 0 0 8px 1px #34d399, 0 0 20px 3px rgba(52,211,153,.5); }
+    /* submenu inline tidak dipakai saat tertutup (diganti menu melayang) */
+    html:not(.sb-buka) .sidebar:not(.expanded) .nav-group > .nav-sub-list { display: none !important; }
+}
+/* sidebar terbuka: garis penuntun agar submenu jelas milik grup induknya */
+.sidebar.expanded .nav-sub-list, html.sb-buka .sidebar .nav-sub-list { margin: .1rem 0 .3rem 1.55rem; padding-left: .2rem; border-left: 1px solid rgba(110,231,183,.28); }
+.sidebar.expanded .nav-sub, html.sb-buka .sidebar:not(.expanded) .nav-sub { padding-left: .8rem; }

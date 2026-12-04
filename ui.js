@@ -140,4 +140,77 @@
             awal = null;
         }, { passive: true });
     }
+    // ---------- 10. sidebar tertutup: tooltip nama menu + submenu melayang ----------
+    (function () {
+        const sb = document.getElementById('mainSidebar');
+        if (!sb) return;
+        const html = document.documentElement;
+        const ciut = () => window.innerWidth > 768 && !sb.classList.contains('expanded') && !html.classList.contains('sb-buka');
+        const tip = document.createElement('div'); tip.className = 'nav-tip'; tip.hidden = true; document.body.appendChild(tip);
+        const fly = document.createElement('div'); fly.className = 'nav-flyout'; fly.hidden = true; fly.setAttribute('role', 'menu'); document.body.appendChild(fly);
+        let flyDari = null;
+
+        const teks = (a) => {
+            const t = a.getAttribute('data-label') || a.getAttribute('data-judul');
+            if (t) return t;
+            for (const s of a.querySelectorAll('span')) {
+                if (s.classList.contains('nav-badge')) continue;
+                if (getComputedStyle(s).display !== 'none' && s.textContent.trim()) return s.textContent.trim();
+            }
+            return '';
+        };
+        const tutupTip = () => { tip.hidden = true; };
+        function tampilTip(a) {
+            if (!ciut() || !fly.hidden) return;
+            const t = teks(a); if (!t) return;
+            tip.textContent = t; tip.hidden = false;
+            const r = a.getBoundingClientRect();
+            tip.style.left = (r.right + 12) + 'px';
+            tip.style.top = (r.top + r.height / 2 - tip.offsetHeight / 2) + 'px';
+        }
+        function tutupFly() {
+            fly.hidden = true; flyDari = null;
+            sb.querySelectorAll('.nav-induk.fly-buka').forEach((b) => { b.classList.remove('fly-buka'); b.setAttribute('aria-expanded', 'false'); });
+        }
+        function bukaFly(tombol) {
+            const g = tombol.closest('.nav-group'); if (!g) return;
+            tutupTip(); fly.textContent = '';
+            const h = document.createElement('div'); h.className = 'nav-fly-judul'; h.textContent = teks(tombol); fly.appendChild(h);
+            g.querySelectorAll('.nav-sub').forEach((asli) => {
+                if (getComputedStyle(asli).display === 'none') return;
+                const a = document.createElement('a'); a.href = asli.getAttribute('href') || '#'; a.className = 'nav-fly-item' + (asli.classList.contains('active') ? ' active' : ''); a.setAttribute('role', 'menuitem');
+                const ik = asli.querySelector('svg, i'); if (ik) a.appendChild(ik.cloneNode(true));
+                const sp = document.createElement('span'); sp.textContent = teks(asli); a.appendChild(sp);
+                a.addEventListener('click', (e) => { e.preventDefault(); tutupFly(); asli.click(); });   // memakai tautan asli agar perilaku tab tetap sama
+                fly.appendChild(a);
+            });
+            if (window.lucide && lucide.createIcons) { try { lucide.createIcons(); } catch (x) {} }
+            fly.hidden = false; flyDari = tombol; tombol.classList.add('fly-buka'); tombol.setAttribute('aria-expanded', 'true');
+            const r = tombol.getBoundingClientRect();
+            fly.style.left = (r.right + 12) + 'px';
+            fly.style.top = Math.max(8, Math.min(r.top - 6, window.innerHeight - fly.offsetHeight - 8)) + 'px';
+        }
+
+        // klik induk grup saat sidebar tertutup -> submenu melayang (bukan buka-tutup di dalam sidebar)
+        document.addEventListener('click', (e) => {
+            const b = e.target.closest && e.target.closest('.sidebar .nav-induk');
+            if (b && ciut()) { e.preventDefault(); e.stopPropagation(); if (flyDari === b) tutupFly(); else { tutupFly(); bukaFly(b); } return; }
+            if (!fly.hidden && !(e.target.closest && e.target.closest('.nav-flyout'))) tutupFly();
+        }, true);
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { tutupFly(); tutupTip(); } });
+        window.addEventListener('resize', () => { tutupFly(); tutupTip(); });
+        sb.addEventListener('transitionend', () => { if (!ciut()) { tutupFly(); tutupTip(); } });
+        const toggle = document.getElementById('sidebarToggle'); if (toggle) toggle.addEventListener('click', () => { tutupFly(); tutupTip(); });
+
+        sb.querySelectorAll('.nav-item, .nav-induk').forEach((a) => {
+            a.addEventListener('mouseenter', () => tampilTip(a));
+            a.addEventListener('focus', () => tampilTip(a));
+            a.addEventListener('mouseleave', tutupTip);
+            a.addEventListener('blur', tutupTip);
+        });
+        // tombol Settings / Log out di bawah juga mendapat nama
+        sb.querySelectorAll('.sidebar-bottom a, .sidebar-bottom button').forEach((a) => {
+            a.addEventListener('mouseenter', () => tampilTip(a)); a.addEventListener('mouseleave', tutupTip);
+        });
+    })();
 })();
