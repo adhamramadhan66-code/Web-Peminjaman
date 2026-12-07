@@ -17,7 +17,7 @@
     const label = (src, kls) => { const w = el('span', kls); src.querySelectorAll(':scope > span').forEach((s) => w.appendChild(s.cloneNode(true))); return w; };
     const teks = (src) => Array.from(src.querySelectorAll(':scope > span')).filter((s) => s.offsetParent !== null || !SALIN.some((c) => s.classList.contains(c))).map((s) => s.textContent.trim()).join(' ').trim() || src.textContent.trim();
     const lencana = (src, kls) => { const b = src.querySelector('.nav-badge'); if (!b) return null; const c = el('em', kls); c.textContent = b.textContent; c.hidden = b.hidden; pasang(b, c, 'badge'); return c; };
-    const singkat = (t) => t.replace(/^Pinjam\s+/i, '').replace(/\s*Peminjaman$/i, '').replace(/^Pesan$/, 'Pesan').trim() || t;
+    const singkat = (t) => t.replace(/^Kelola\s+/i, '').replace(/^Pinjam\s+/i, '').replace(/\s*Peminjaman$/i, '').replace(/^Pesan$/, 'Pesan').trim() || t;
 
     // ---------- model menu ----------
     const butir = [];
@@ -108,7 +108,6 @@
     }
     const lainnya = [];
     butir.forEach((b) => {
-        if (b.jenis === 'link' && /(^|\/)akun\.html/.test(b.src.getAttribute('href'))) { lainnya.push(b); return; }   // jarang dipakai -> "Lainnya"
         let t;
         if (b.jenis === 'link') {
             t = el('a', kelas(b.src, 'bn-tab')); t.href = b.src.getAttribute('href'); t.appendChild(ikon(b.src));
