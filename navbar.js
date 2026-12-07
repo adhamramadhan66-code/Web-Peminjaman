@@ -32,6 +32,18 @@
     const beranda = (butir.find((b) => b.jenis === 'link') || {}).src;
 
     // ---------- bilah atas ----------
+    const DESK = [['ajukan.html', 'Ajukan peminjaman ruang'], ['peminjaman.html', 'Pengajuan dan statusnya'], ['denah.html', 'Atur ruang dan denah'], ['jadwal.html', 'Jadwal kuliah dan kegiatan'],
+        ['armada.html#ringkasan', 'Pantau perjalanan dan armada'], ['armada.html#lokasi', 'Titik kampus dan tujuan'], ['armada.html#data', 'Rekap dan ekspor Excel']];
+    const deskripsi = (href) => { const d = DESK.find((x) => href.indexOf(x[0]) === 0 || href === x[0]); return d ? d[1] : ''; };
+    function linkSub(src) {
+        const a = el('a', kelas(src, 'tn-sub')); a.href = src.getAttribute('href');
+        const ik = el('span', 'tn-ikon'); ik.appendChild(ikon(src)); a.appendChild(ik);
+        const t = el('span', 'tn-teks'); t.appendChild(label(src, 'tn-label'));
+        const d = deskripsi(a.getAttribute('href')); if (d) t.appendChild(el('span', 'tn-desk')).textContent = d;
+        a.appendChild(t); return pasang(src, a, 'aktif');
+    }
+    const semuaGrup = [];
+    const tutupSemua = (kecuali) => semuaGrup.forEach((x) => { if (x !== kecuali) { x.classList.remove('buka'); x.dataset.pin = ''; } });
     function linkAtas(src, kls) {
         const a = el('a', kelas(src, 'tn-link' + (kls ? ' ' + kls : ''))); a.href = src.getAttribute('href');
         a.appendChild(ikon(src)); a.appendChild(label(src, 'tn-label'));
@@ -42,13 +54,17 @@
     const lg = el('a', 'tn-logo'); lg.href = beranda ? beranda.getAttribute('href') : '#'; const li = el('img'); li.src = logoSrc; li.alt = 'TSU'; lg.appendChild(li); atas.appendChild(lg);
     const utama = el('nav', 'tn-menu-utama');
     butir.forEach((b) => {
-        if (b.jenis === 'link') { utama.appendChild(linkAtas(b.src)); return; }
+        if (b.jenis === 'link') { const l = linkAtas(b.src); l.addEventListener('mouseenter', () => tutupSemua()); utama.appendChild(l); return; }
         const g = el('div', kelas(b.src, 'tn-grup'));
         const btn = el('button', 'tn-link tn-induk'); btn.type = 'button'; btn.setAttribute('aria-haspopup', 'true');
         btn.appendChild(ikon(b.induk)); btn.appendChild(label(b.induk, 'tn-label')); btn.appendChild(ikonCaret());
         const m = el('div', 'tn-menu'), isi = el('div', 'tn-menu-isi');
-        b.subs.forEach((s) => isi.appendChild(linkAtas(s))); m.appendChild(isi); g.appendChild(btn); g.appendChild(m);
-        btn.addEventListener('click', (e) => { e.stopPropagation(); const buka = !g.classList.contains('buka'); document.querySelectorAll('.tn-grup.buka').forEach((x) => x.classList.remove('buka')); g.classList.toggle('buka', buka); });
+        b.subs.forEach((x) => isi.appendChild(linkSub(x))); m.appendChild(isi); g.appendChild(btn); g.appendChild(m);
+        semuaGrup.push(g);
+        // satu menu terbuka pada satu waktu: sorot (hover) membuka & menutup yang lain; klik mengunci terbuka; klik lagi menutup
+        g.addEventListener('mouseenter', () => { clearTimeout(g._t); tutupSemua(g); g.classList.add('buka'); });
+        g.addEventListener('mouseleave', () => { if (g.dataset.pin === '1') return; g._t = setTimeout(() => g.classList.remove('buka'), 170); });
+        btn.addEventListener('click', (e) => { e.stopPropagation(); if (g.dataset.pin === '1') { g.dataset.pin = ''; g.classList.remove('buka'); } else { tutupSemua(g); g.dataset.pin = '1'; g.classList.add('buka'); } });
         b.sinkronGrup = { induk: btn, subs: b.subs };
         pasang(b.src, btn, 'grup'); b.btn = btn;
         utama.appendChild(g);
@@ -71,7 +87,8 @@
         else if (hrInduk) hrInduk.insertBefore(hr, hrSetelah && hrSetelah.parentNode === hrInduk ? hrSetelah : null);
     }
     if (lebar.addEventListener) lebar.addEventListener('change', letakkanKanan); else lebar.addListener(letakkanKanan);
-    document.addEventListener('click', () => document.querySelectorAll('.tn-grup.buka').forEach((x) => x.classList.remove('buka')));
+    document.addEventListener('click', () => tutupSemua());
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') tutupSemua(); });
 
     // ---------- bilah bawah ----------
     const bawah = el('nav', 'botnav'); bawah.setAttribute('aria-label', 'Navigasi utama');
