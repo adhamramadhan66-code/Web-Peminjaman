@@ -11,6 +11,14 @@
         background: var(--sidebar-bg); border-bottom: 1px solid rgba(255, 255, 255, 0.08); z-index: 300; box-shadow: 0 2px 14px rgba(0, 0, 0, 0.18); }
     .tn-logo { display: flex; align-items: center; flex: none; }
     .tn-logo img { height: 34px; width: auto; display: block; }
+    :root[data-theme="light"] .tn-logo img { filter: brightness(0) invert(1); opacity: 0.95; }   /* tema terang: logo putih, sama seperti sidebar sebelumnya */
+    .tn-kanan .header-right { display: flex; align-items: center; gap: 0.75rem; margin: 0; }
+    .tn-kanan .user-label { color: #e4e4e7; font-size: 0.88rem; font-weight: 600; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-shadow: none; }
+    .tn-kanan .sync { display: none; }
+    .tn-kanan .btn-icon { background: rgba(255, 255, 255, 0.1); border-color: transparent; color: #fff; }
+    .tn-kanan .btn-icon:hover { background: rgba(255, 255, 255, 0.2); }
+    .tn-kanan .pf-dropdown { z-index: 330; }
+    .tn-kanan .pf-avatarbtn .chev { color: #d4d4d8; }
     .tn-menu-utama { display: flex; align-items: center; gap: 0.25rem; flex: 1; min-width: 0; margin-left: 0.5rem; }
     .tn-link { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.5rem 0.85rem; border-radius: 0.65rem; border: 0; background: none; color: #d4d4d8;
         font: 600 0.9rem 'Inter', sans-serif; text-decoration: none; cursor: pointer; white-space: nowrap; position: relative; }

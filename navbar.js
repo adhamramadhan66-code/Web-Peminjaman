@@ -54,12 +54,23 @@
         utama.appendChild(g);
     });
     atas.appendChild(utama);
+    // Kanan: tema, nama & foto profil (menu profil berisi Keluar) dipindah dari header halaman ke bilah atas saat layar lebar.
     const kanan = el('div', 'tn-kanan');
-    if (keluar) {
-        const k = el('button', 'tn-link'); k.type = 'button'; k.title = 'Keluar dari akun'; k.appendChild(ikon(keluar)); k.appendChild(label(keluar, 'tn-label'));
+    const hr = document.querySelector('.main-content .header-right');
+    const hrInduk = hr && hr.parentNode, hrSetelah = hr && hr.nextSibling;
+    const adaMenuProfil = !!(hr && hr.querySelector('.pf-menu'));
+    if (keluar && !adaMenuProfil) {       // halaman tanpa menu profil: tetap sediakan tombol keluar
+        const k = el('button', 'tn-link tn-keluar'); k.type = 'button'; k.title = 'Keluar dari akun'; k.appendChild(ikon(keluar)); k.appendChild(label(keluar, 'tn-label'));
         k.addEventListener('click', () => keluar.click()); kanan.appendChild(k);
     }
     atas.appendChild(kanan);
+    const lebar = window.matchMedia('(min-width: 769px)');
+    function letakkanKanan() {
+        if (!hr) return;
+        if (lebar.matches) kanan.insertBefore(hr, kanan.firstChild);
+        else if (hrInduk) hrInduk.insertBefore(hr, hrSetelah && hrSetelah.parentNode === hrInduk ? hrSetelah : null);
+    }
+    if (lebar.addEventListener) lebar.addEventListener('change', letakkanKanan); else lebar.addListener(letakkanKanan);
     document.addEventListener('click', () => document.querySelectorAll('.tn-grup.buka').forEach((x) => x.classList.remove('buka')));
 
     // ---------- bilah bawah ----------
@@ -122,7 +133,7 @@
     new MutationObserver(() => { if (!jadwal) jadwal = requestAnimationFrame(sinkron); }).observe(sb, { subtree: true, attributes: true, childList: true, characterData: true });
     window.addEventListener('hashchange', () => setTimeout(sinkron, 0));
 
-    document.body.appendChild(atas); document.body.appendChild(bd); document.body.appendChild(sheet); document.body.appendChild(bawah);
+    document.body.appendChild(atas); letakkanKanan(); document.body.appendChild(bd); document.body.appendChild(sheet); document.body.appendChild(bawah);
     sinkron();
     if (window.lucide) lucide.createIcons();
     window.addEventListener('load', () => { if (window.lucide) lucide.createIcons(); sinkron(); });
