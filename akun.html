@@ -23,7 +23,7 @@
     <link rel="stylesheet" href="denah.css?v=8">
     <link rel="stylesheet" href="jadwal.css?v=5">
     <link rel="stylesheet" href="pesan.css?v=6">
-    <link rel="stylesheet" href="profil.css?v=1">
+    <link rel="stylesheet" href="profil.css?v=2">
     <link rel="stylesheet" href="ui.css?v=23">
     <link rel="stylesheet" href="akun.css?v=5">
     <script src="https://unpkg.com/lucide@latest"></script>
@@ -37,7 +37,7 @@
         // (tanpa kedip tertutup -> terbuka). Kelas dilepas oleh mobile.js setelah keadaan sebenarnya terpasang.
         try { if (sessionStorage.getItem('sb-nav') === '1' && window.innerWidth > 768) document.documentElement.classList.add('sb-buka'); } catch (e) { /* abaikan */ }
     </script>
-    <link rel="stylesheet" href="navbar.css?v=3">
+    <link rel="stylesheet" href="navbar.css?v=4">
 </head>
 <body class="preload">
     <aside class="sidebar" id="mainSidebar">
@@ -48,7 +48,7 @@
                 <nav class="nav-menu">
                 <a href="dashboard.html" class="nav-item">
                     <i data-lucide="layout-dashboard" class="icon"></i>
-                    <span>Dashboard</span>
+                    <span>Beranda</span>
                 </a>
                 <div class="nav-group" data-grup="ruang">
                     <button type="button" class="nav-item nav-induk" aria-expanded="true" title="Pinjam Ruang">
@@ -189,9 +189,9 @@
     <script src="app.js?v=5"></script>
     <script src="akun.js?v=5"></script>
     <script src="pesan-notif.js?v=1"></script>
-    <script src="profil.js?v=2"></script>
+    <script src="profil.js?v=3"></script>
     <script src="ui.js?v=9"></script>
     <script src="mobile.js?v=4"></script>
-    <script src="navbar.js?v=3"></script>
+    <script src="navbar.js?v=4"></script>
 </body>
 </html>

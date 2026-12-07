@@ -27,6 +27,8 @@
         del: svg('<path d="M3 6h18M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>'),
         rot: svg('<path d="M23 4v6h-6"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>'),
         out: svg('<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/>'),
+        moon: svg('<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>'),
+        sun: svg('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>'),
         chev: svg('<path d="M6 9l6 6 6-6"/>'),
     };
 
@@ -49,6 +51,7 @@
         '<button type="button" role="menuitem" data-a="cam">' + I.cam + '<span>Kamera</span></button>' +
         '<button type="button" role="menuitem" data-a="del" class="danger">' + I.del + '<span>Hapus Foto</span></button>' +
         '<div class="pf-sep"></div>' +
+        '<button type="button" role="menuitem" data-a="tema"><span class="pf-ik"></span><span class="pf-tema-teks"></span></button>' +
         '<button type="button" role="menuitem" data-a="logout" class="danger">' + I.out + '<span>Keluar</span></button>';
     wrap.appendChild(dd);
     const namaEl = dd.querySelector('.pf-name');
@@ -65,8 +68,17 @@
         const p = getPhoto(), src = p || DEFAULT_SRC;
         avatar.src = src; headImg.src = src; delBtn.hidden = !p;
     }
+    // tombol tema gelap/terang ada di menu ini (tombol di header disembunyikan)
+    function segarTema() {
+        const terang = document.documentElement.dataset.theme === 'light';
+        const t = dd.querySelector('[data-a="tema"]'); if (!t) return;
+        t.querySelector('.pf-ik').innerHTML = terang ? I.moon : I.sun;
+        t.querySelector('.pf-tema-teks').textContent = terang ? 'Ganti ke tema gelap' : 'Ganti ke tema terang';
+    }
+    window.KPProfil = { segarTema };
+    segarTema();
     function buka(o) {
-        if (o) isiNama();
+        if (o) { isiNama(); segarTema(); }
         dd.hidden = !o; btn.setAttribute('aria-expanded', String(o));
         if (o) dd.querySelector('button:not([hidden])').focus();
     }
@@ -167,6 +179,7 @@
         const b = e.target.closest('button[data-a]'); if (!b) return;
         buka(false);
         const a = b.dataset.a;
+        if (a === 'tema') { const tg = document.getElementById('themeToggle'); if (tg) tg.click(); setTimeout(segarTema, 50); return; }
         if (a === 'logout') { const k = document.getElementById('logoutBtn'); if (k) k.click(); else window.location.href = 'index.html?logout=1'; return; }
         if (a === 'add') input.click();
         else if (a === 'cam') nyalakanKamera();

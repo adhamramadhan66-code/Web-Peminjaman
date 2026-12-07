@@ -123,17 +123,29 @@
         }
         bawah.appendChild(t);
     });
-    // "Lainnya": kelola akun (bila ada), ganti tema, keluar
-    const tl = el('button', 'bn-tab'); tl.type = 'button';
-    tl.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg><span class="bn-label">Lainnya</span>';
-    tl.addEventListener('click', () => bukaSheet('lainnya', 'Lainnya', (s) => {
+    // Tab "Profil": foto + nama; membuka lembar berisi menu profil (ubah foto, tema gelap/terang, keluar) dan Kelola Akun bila admin
+    const ddProfil = document.querySelector('.pf-dropdown'), fotoAsli = document.querySelector('.profile-img');
+    const tp = el('button', 'bn-tab'); tp.type = 'button';
+    const av = el('img', 'bn-avatar'); av.alt = ''; av.src = fotoAsli ? fotoAsli.src : 'foto-kosong.jpg'; tp.appendChild(av);
+    tp.appendChild(el('span', 'bn-label')).textContent = 'Profil';
+    if (fotoAsli) new MutationObserver(() => { av.src = fotoAsli.src; }).observe(fotoAsli, { attributes: true, attributeFilter: ['src'] });
+    const namaPengguna = () => { const l = document.getElementById('currentUserLabel'); return (l && l.textContent.trim()) || 'Pengguna'; };
+    tp.addEventListener('click', () => bukaSheet('profil', null, (s) => {
+        const h = el('div', 'bn-head'); const hi = el('img'); hi.alt = ''; hi.src = fotoAsli ? fotoAsli.src : 'foto-kosong.jpg'; h.appendChild(hi);
+        const ht = el('div'); ht.appendChild(el('b')).textContent = namaPengguna(); ht.appendChild(el('span')).textContent = 'Profil saya'; h.appendChild(ht); s.appendChild(h);
+        s.appendChild(el('div', 'bn-sep'));
         lainnya.forEach((b) => s.appendChild(itemSheet(b.src)));
-        const tema = document.getElementById('themeToggle');
-        if (tema) { const x = el('button', 'bn-item'); x.type = 'button'; x.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span>Ganti tema gelap/terang</span>'; x.addEventListener('click', () => { tutupSheet(); tema.click(); }); s.appendChild(x); }
-        if (keluar) { const x = el('button', 'bn-item'); x.type = 'button'; x.appendChild(ikon(keluar)); x.appendChild(label(keluar, 'bn-teks')); x.addEventListener('click', () => { tutupSheet(); keluar.click(); }); s.appendChild(x); }
+        if (window.KPProfil) KPProfil.segarTema();
+        if (ddProfil) ddProfil.querySelectorAll('button[data-a]').forEach((b) => {
+            if (b.hidden) return;
+            if (b.dataset.a === 'logout') s.appendChild(el('div', 'bn-sep'));
+            const x = el('button', 'bn-item' + (b.classList.contains('danger') && b.dataset.a === 'logout' ? ' bahaya' : '')); x.type = 'button';
+            const sv = b.querySelector('svg'); if (sv) x.appendChild(sv.cloneNode(true));
+            x.appendChild(el('span')).textContent = b.textContent.trim();
+            x.addEventListener('click', () => { tutupSheet(); b.click(); }); s.appendChild(x);
+        });
     }));
-    bawah.appendChild(tl);
-    pasang(lainnya.length ? lainnya[0].src : null, tl, 'aktif');
+    bawah.appendChild(tp);
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') tutupSheet(); });
 
     // ---------- status aktif & lencana ikut menu asli ----------

@@ -39,3 +39,4 @@ dialog.pf-modal::backdrop { background: rgba(0,0,0,0.55); }
 .pf-toast.show { opacity: 1; transform: translate(-50%, 0); }
 .pf-toast.error { background: var(--red); color: #fff; }
 @media (max-width: 420px) { .pf-stage, .pf-stage canvas { width: 260px; height: 260px; } }
+.pf-dropdown .pf-ik { display: inline-flex; }

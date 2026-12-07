@@ -23,7 +23,7 @@
     <link rel="stylesheet" href="denah.css?v=8">
     <link rel="stylesheet" href="jadwal.css?v=5">
     <link rel="stylesheet" href="pesan.css?v=7">
-    <link rel="stylesheet" href="profil.css?v=1">
+    <link rel="stylesheet" href="profil.css?v=2">
     <link rel="stylesheet" href="ui.css?v=23">
     <link rel="stylesheet" href="armada.css?v=4">
     <script src="https://unpkg.com/lucide@latest"></script>
@@ -37,14 +37,14 @@
         // (tanpa kedip tertutup -> terbuka). Kelas dilepas oleh mobile.js setelah keadaan sebenarnya terpasang.
         try { if (sessionStorage.getItem('sb-nav') === '1' && window.innerWidth > 768) document.documentElement.classList.add('sb-buka'); } catch (e) { /* abaikan */ }
     </script>
-    <link rel="stylesheet" href="navbar.css?v=3">
+    <link rel="stylesheet" href="navbar.css?v=4">
 </head>
 <body class="preload">
     <aside class="sidebar" id="mainSidebar">
         <div class="sidebar-top">
             <div class="logo"><img src="logo-tsu.png" alt="TSU Logo" class="logo-img"></div>
             <nav class="nav-menu">
-                <a href="#dashboard" class="nav-item active" data-view="dashboard"><i data-lucide="layout-dashboard" class="icon"></i><span>Dashboard</span></a>
+                <a href="#dashboard" class="nav-item active" data-view="dashboard"><i data-lucide="layout-dashboard" class="icon"></i><span>Beranda</span></a>
                 <a href="#ajukan" class="nav-item" data-view="ajukan"><i data-lucide="car-front" class="icon"></i><span>Ajukan Mobil</span></a>
                 <a href="#riwayat" class="nav-item" data-view="riwayat"><i data-lucide="clipboard-list" class="icon"></i><span>Riwayat Peminjaman</span></a>
                 <a href="pesan.html" class="nav-item" id="navPesan"><i data-lucide="message-circle" class="icon"></i><span>Pesan</span><em class="nav-badge" hidden>0</em></a>
@@ -57,7 +57,7 @@
 
     <main class="main-content">
         <header class="header">
-            <h2 id="judulHalaman">Dashboard</h2>
+            <h2 id="judulHalaman">Beranda</h2>
             <div class="header-right">
                 <span class="sync" id="syncStatus"><i></i><span>Memuat…</span></span>
                 <button class="btn-icon" type="button" id="themeToggle" aria-label="Ganti tema gelap/terang" title="Ganti tema">
@@ -162,10 +162,10 @@
     <script src="peta.js?v=3"></script>
     <script src="app.js?v=6"></script>
     <script src="pesan-notif.js?v=2"></script>
-    <script src="pemohon.js?v=5"></script>
+    <script src="pemohon.js?v=6"></script>
     <script src="ui.js?v=9"></script>
-    <script src="profil.js?v=2"></script>
+    <script src="profil.js?v=3"></script>
     <script src="mobile.js?v=4"></script>
-    <script src="navbar.js?v=3"></script>
+    <script src="navbar.js?v=4"></script>
 </body>
 </html>

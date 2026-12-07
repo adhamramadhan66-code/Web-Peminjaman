@@ -227,7 +227,7 @@
     });
 
     // ---------- tampilan (Dashboard / Ajukan / Riwayat) ----------
-    const JUDUL = { dashboard: 'Dashboard', ajukan: 'Ajukan Mobil', riwayat: 'Riwayat Peminjaman' };
+    const JUDUL = { dashboard: 'Beranda', ajukan: 'Ajukan Mobil', riwayat: 'Riwayat Peminjaman' };
     function pindah(v) { if (location.hash !== '#' + v) location.hash = v; else tampil(); }
     function tampil() {
         let v = (location.hash || '#dashboard').slice(1); if (!JUDUL[v]) v = 'dashboard';
