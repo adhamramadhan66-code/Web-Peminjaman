@@ -40,6 +40,7 @@
                 } catch (e) { /* penyimpanan sesi tidak tersedia: lanjutkan tanpa memuat ulang */ }
             }
             tampil(d.belum || 0);
+            if (d.notif) { window.kampuslyNotif = d.notif; document.dispatchEvent(new CustomEvent('kp-notif', { detail: d.notif })); }
         } catch (e) {
             /* koneksi terputus sementara: coba lagi pada putaran berikutnya */
         } finally {

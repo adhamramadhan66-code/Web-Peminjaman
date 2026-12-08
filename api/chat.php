@@ -6,7 +6,7 @@
  *   - admin    : melihat semua akun pengguna, boleh membuka & membalas percakapan siapa pun.
  *   - pengguna : hanya punya satu percakapan, yaitu dengan admin. Tidak bisa membuka percakapan akun lain.
  *
- *   GET  api/chat.php?aksi=belum_dibaca                      -> { belum, saya }
+ *   GET  api/chat.php?aksi=belum_dibaca                      -> { belum, saya, notif? (admin: {ruang, mobil} pengajuan menunggu) }
  *   GET  api/chat.php?aksi=daftar[&q=kata]                   -> { peran, kontak: [...] }
  *   GET  api/chat.php?aksi=pesan[&pengguna_id=N][&setelah=ID][&tandai=1]
  *                                                             -> { kontak, pesan: [...], terakhir_id }
@@ -83,12 +83,18 @@ try {
         if ($aksi === 'belum_dibaca') {
             if ($admin) {
                 $n = (int) $pdo->query("SELECT COUNT(*) FROM pesan WHERE dari = 'pengguna' AND dibaca = 0")->fetchColumn();
+                // pengajuan yang menunggu keputusan admin: lencana di menu Pinjam Ruang & Pinjam Mobil Dinas
+                $notif = [
+                    'ruang' => (int) $pdo->query("SELECT COUNT(*) FROM peminjaman WHERE status = 'menunggu'")->fetchColumn(),
+                    'mobil' => (int) $pdo->query("SELECT COUNT(*) FROM pemakaian_armada WHERE status = 'menunggu'")->fetchColumn(),
+                ];
             } else {
+                $notif = null;
                 $s = $pdo->prepare("SELECT COUNT(*) FROM pesan WHERE pengguna_id = ? AND dari = 'admin' AND dibaca = 0");
                 $s->execute([$saya['id']]);
                 $n = (int) $s->fetchColumn();
             }
-            keluar(['belum' => $n, 'saya' => $saya]);
+            keluar(['belum' => $n, 'saya' => $saya, 'notif' => $notif]);
         }
 
         if ($aksi === 'daftar') {

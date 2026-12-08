@@ -19,6 +19,15 @@
     const lencana = (src, kls) => { const b = src.querySelector('.nav-badge'); if (!b) return null; const c = el('em', kls); c.textContent = b.textContent; c.hidden = b.hidden; pasang(b, c, 'badge'); return c; };
     const singkat = (t) => t.replace(/^Kelola\s+/i, '').replace(/^Pinjam\s+/i, '').replace(/\s*Peminjaman$/i, '').replace(/^Pesan$/, 'Pesan').trim() || t;
 
+    // Lencana pengajuan yang menunggu (admin): kunci 'ruang' atau 'mobil'; nilainya dikirim pesan-notif.js lewat peristiwa kp-notif.
+    const lencanaNotif = [];
+    const buatNotif = (kunci, kls) => { const e = el('em', kls + ' notif-' + kunci); e.hidden = true; lencanaNotif.push({ kunci, e }); return e; };
+    const kunciSub = (href) => /^peminjaman\.html/.test(href) ? 'ruang' : /^armada\.html#data/.test(href) ? 'mobil' : '';
+    function segarNotif(n) {
+        lencanaNotif.forEach((x) => { const v = (n && n[x.kunci]) || 0; x.e.textContent = v > 99 ? '99+' : String(v); x.e.hidden = !(v > 0); x.e.title = v + ' pengajuan menunggu'; });
+    }
+    document.addEventListener('kp-notif', (ev) => segarNotif(ev.detail));
+
     // ---------- model menu ----------
     const butir = [];
     Array.from(menu.children).forEach((n) => {
@@ -40,7 +49,9 @@
         const ik = el('span', 'tn-ikon'); ik.appendChild(ikon(src)); a.appendChild(ik);
         const t = el('span', 'tn-teks'); t.appendChild(label(src, 'tn-label'));
         const d = deskripsi(a.getAttribute('href')); if (d) t.appendChild(el('span', 'tn-desk')).textContent = d;
-        a.appendChild(t); return pasang(src, a, 'aktif');
+        a.appendChild(t);
+        const kn = kunciSub(a.getAttribute('href')); if (kn) a.appendChild(buatNotif(kn, 'tn-badge tn-badge-sub'));
+        return pasang(src, a, 'aktif');
     }
     const semuaGrup = [];
     const tutupSemua = (kecuali) => semuaGrup.forEach((x) => { if (x !== kecuali) { x.classList.remove('buka'); x.dataset.pin = ''; } });
@@ -57,7 +68,7 @@
         if (b.jenis === 'link') { const l = linkAtas(b.src); l.addEventListener('mouseenter', () => tutupSemua()); utama.appendChild(l); return; }
         const g = el('div', kelas(b.src, 'tn-grup'));
         const btn = el('button', 'tn-link tn-induk'); btn.type = 'button'; btn.setAttribute('aria-haspopup', 'true');
-        btn.appendChild(ikon(b.induk)); btn.appendChild(label(b.induk, 'tn-label')); btn.appendChild(ikonCaret());
+        btn.appendChild(ikon(b.induk)); btn.appendChild(label(b.induk, 'tn-label')); if (b.src.dataset.grup === 'ruang' || b.src.dataset.grup === 'mobil') btn.appendChild(buatNotif(b.src.dataset.grup, 'tn-badge')); btn.appendChild(ikonCaret());
         const m = el('div', 'tn-menu'), isi = el('div', 'tn-menu-isi');
         b.subs.forEach((x) => isi.appendChild(linkSub(x))); m.appendChild(isi); g.appendChild(btn); g.appendChild(m);
         semuaGrup.push(g);
@@ -99,11 +110,12 @@
     function bukaSheet(kunci, judul, isiFn) {
         if (terbuka === kunci) { tutupSheet(); return; }
         sheet.textContent = ''; if (judul) sheet.appendChild(el('h4')).textContent = judul;
-        isiFn(sheet); terbuka = kunci; sheet.classList.add('show'); bd.classList.add('show');
+        isiFn(sheet); segarNotif(window.kampuslyNotif); terbuka = kunci; sheet.classList.add('show'); bd.classList.add('show');
         if (window.lucide) lucide.createIcons();
     }
     function itemSheet(src) {
         const a = el('a', kelas(src, 'bn-item')); a.href = src.getAttribute('href'); a.appendChild(ikon(src)); a.appendChild(label(src, 'bn-teks'));
+        const kn = kunciSub(a.getAttribute('href')); if (kn) a.appendChild(buatNotif(kn, 'bn-badge bn-badge-sub'));
         a.addEventListener('click', tutupSheet); return pasang(src, a, 'aktif');
     }
     const lainnya = [];
@@ -117,6 +129,7 @@
         } else {
             t = el('button', kelas(b.src, 'bn-tab')); t.type = 'button'; t.appendChild(ikon(b.induk));
             const l = el('span', 'bn-label'); l.textContent = singkat(teks(b.induk)); t.appendChild(l);
+            if (b.src.dataset.grup === 'ruang' || b.src.dataset.grup === 'mobil') t.appendChild(buatNotif(b.src.dataset.grup, 'bn-badge'));
             t.addEventListener('click', () => bukaSheet(b.src.dataset.grup, teks(b.induk), (s) => b.subs.forEach((x) => s.appendChild(itemSheet(x)))));
             pasang(b.src, t, 'grup');
         }
@@ -162,7 +175,7 @@
     window.addEventListener('hashchange', () => setTimeout(sinkron, 0));
 
     document.body.appendChild(atas); letakkanKanan(); document.body.appendChild(bd); document.body.appendChild(sheet); document.body.appendChild(bawah);
-    sinkron();
+    sinkron(); segarNotif(window.kampuslyNotif);
     if (window.lucide) lucide.createIcons();
     window.addEventListener('load', () => { if (window.lucide) lucide.createIcons(); sinkron(); });
 })();
