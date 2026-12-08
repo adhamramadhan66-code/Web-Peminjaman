@@ -27,11 +27,11 @@ function google_simpan_client_id(PDO $pdo, string $id): void
 }
 
 /** Mengambil isi URL (curl, atau file_get_contents bila curl tidak ada). Mengembalikan [status, isi]. */
-function http_ambil(string $url): array
+function http_ambil(string $url, array $header = []): array
 {
     if (function_exists('curl_init')) {
         $c = curl_init($url);
-        curl_setopt_array($c, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 10, CURLOPT_CONNECTTIMEOUT => 6]);
+        curl_setopt_array($c, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 10, CURLOPT_CONNECTTIMEOUT => 6, CURLOPT_HTTPHEADER => $header]);
         $isi = curl_exec($c);
         $kode = (int) curl_getinfo($c, CURLINFO_HTTP_CODE);
         $err = curl_error($c);
@@ -39,7 +39,7 @@ function http_ambil(string $url): array
         if ($isi === false) return [0, $err];
         return [$kode, (string) $isi];
     }
-    $ctx = stream_context_create(['http' => ['timeout' => 10, 'ignore_errors' => true]]);
+    $ctx = stream_context_create(['http' => ['timeout' => 10, 'ignore_errors' => true, 'header' => implode("\r\n", $header)]]);
     $isi = @file_get_contents($url, false, $ctx);
     $kode = 0;
     foreach ($http_response_header ?? [] as $h) if (preg_match('#^HTTP/\S+\s+(\d{3})#', $h, $m)) $kode = (int) $m[1];
@@ -62,6 +62,27 @@ function google_verifikasi(string $token, string $clientId)
     $email = mb_strtolower(trim((string) ($d['email'] ?? '')));
     if (!email_kampus($email)) return 'Gunakan akun Google kampus (@' . DOMAIN_KAMPUS . ').';
     $nama = mb_substr(trim(preg_replace('/\s+/u', ' ', (string) ($d['name'] ?? ''))), 0, 80);
+    if (mb_strlen($nama) < 2) $nama = mb_substr(explode('@', $email)[0], 0, 80);
+    return ['email' => $email, 'nama' => $nama];
+}
+
+/** Memeriksa access token Google (tombol Google buatan sendiri). Mengembalikan ['email','nama'] atau string pesan galat. */
+function google_verifikasi_akses(string $token, string $clientId)
+{
+    if ($clientId === '') return 'Masuk dengan Google belum diatur oleh admin.';
+    if ($token === '' || strlen($token) > 4096) return 'Token Google tidak valid.';
+    [$kode, $isi] = http_ambil('https://oauth2.googleapis.com/tokeninfo?access_token=' . rawurlencode($token));
+    if ($kode === 0) return 'Server tidak dapat menghubungi Google (' . $isi . ').';
+    $d = json_decode($isi, true);
+    if ($kode !== 200 || !is_array($d)) return 'Token Google ditolak. Coba masuk lagi.';
+    if (($d['aud'] ?? ($d['azp'] ?? '')) !== $clientId) return 'Token Google bukan untuk aplikasi ini (Client ID tidak cocok).';
+    if ((int) ($d['expires_in'] ?? 0) <= 0) return 'Token Google sudah kedaluwarsa. Coba masuk lagi.';
+    if (!in_array((string) ($d['email_verified'] ?? ''), ['true', '1'], true)) return 'Email Google belum terverifikasi.';
+    $email = mb_strtolower(trim((string) ($d['email'] ?? '')));
+    if (!email_kampus($email)) return 'Gunakan akun Google kampus (@' . DOMAIN_KAMPUS . ').';
+    $nama = '';
+    [$k2, $i2] = http_ambil('https://www.googleapis.com/oauth2/v3/userinfo', ['Authorization: Bearer ' . $token]);
+    if ($k2 === 200 && is_array($u = json_decode($i2, true))) $nama = mb_substr(trim(preg_replace('/\s+/u', ' ', (string) ($u['name'] ?? ''))), 0, 80);
     if (mb_strlen($nama) < 2) $nama = mb_substr(explode('@', $email)[0], 0, 80);
     return ['email' => $email, 'nama' => $nama];
 }

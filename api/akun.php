@@ -29,7 +29,7 @@ try {
     $saya_utama = $admin['id'] === $utamaId;
 
     if ($_SERVER['REQUEST_METHOD'] === 'GET') {
-        $akun = $pdo->query('SELECT id, nama, email, peran, google, dibuat FROM pengguna ORDER BY CASE peran WHEN \'admin\' THEN 0 WHEN \'pemohon\' THEN 1 ELSE 2 END, nama')->fetchAll();
+        $akun = $pdo->query('SELECT id, nama, email, peran, google, telepon, unit, dibuat FROM pengguna ORDER BY CASE peran WHEN \'admin\' THEN 0 WHEN \'pemohon\' THEN 1 ELSE 2 END, nama')->fetchAll();
         foreach ($akun as &$a) { $a['id'] = (int) $a['id']; $a['google'] = (int) $a['google'] === 1; $a['utama'] = $a['id'] === $utamaId; }
         unset($a);
         kirim_json(['akun' => $akun, 'google' => ['client_id' => google_client_id($pdo), 'domain' => DOMAIN_KAMPUS], 'saya' => $admin['id'], 'saya_utama' => $saya_utama]);

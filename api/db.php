@@ -230,6 +230,8 @@ function buat_tabel(PDO $pdo): void
     if (!in_array('kapasitas_meja', $k, true)) $pdo->exec("ALTER TABLE elemen ADD COLUMN kapasitas_meja $int NOT NULL DEFAULT 0");
     if (!in_array('status', $k, true))         $pdo->exec("ALTER TABLE elemen ADD COLUMN status VARCHAR(10) NOT NULL DEFAULT 'tersedia'");
     $kp = kolom_tabel($pdo, 'pengguna');
+    if (!in_array('telepon', $kp, true)) $pdo->exec("ALTER TABLE pengguna ADD COLUMN telepon VARCHAR(30) NOT NULL DEFAULT ''");
+    if (!in_array('unit', $kp, true))    $pdo->exec("ALTER TABLE pengguna ADD COLUMN unit VARCHAR(100) NOT NULL DEFAULT ''");
     if (!in_array('google', $kp, true)) $pdo->exec('ALTER TABLE pengguna ADD COLUMN google ' . ($my ? 'TINYINT' : 'INTEGER') . ' NOT NULL DEFAULT 0');   // 1 = akun masuk lewat Google
 
     if (!in_array('fasilitas', $k, true))      $pdo->exec("ALTER TABLE elemen ADD COLUMN fasilitas VARCHAR(255) NOT NULL DEFAULT ''");

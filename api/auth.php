@@ -94,15 +94,27 @@ try {
             kirim_json(['ok' => true, 'pengguna' => data_pengguna($r)]);
 
         case 'google':
-            $hasil = google_verifikasi((string) ($in['credential'] ?? ''), google_client_id($pdo));
+            // 1) verifikasi token Google (access_token dari tombol buatan sendiri, atau credential dari tombol resmi)
+            $cid = google_client_id($pdo);
+            $hasil = isset($in['access_token']) ? google_verifikasi_akses((string) $in['access_token'], $cid) : google_verifikasi((string) ($in['credential'] ?? ''), $cid);
             if (is_string($hasil)) kirim_json(['error' => $hasil], 401);
             $s = $pdo->prepare('SELECT id, nama, email, peran FROM pengguna WHERE email = ?');
             $s->execute([$hasil['email']]);
             $r = $s->fetch();
-            if (!$r) {   // akun kampus pertama kali masuk: dibuatkan akun pemohon mobil dinas
-                $pdo->prepare('INSERT INTO pengguna (nama, email, sandi, peran, google, dibuat) VALUES (?, ?, ?, ?, 1, ?)')
-                    ->execute([$hasil['nama'], $hasil['email'], password_hash(bin2hex(random_bytes(16)), PASSWORD_DEFAULT), 'pemohon', date('Y-m-d H:i:s')]);
-                $r = ['id' => (int) $pdo->lastInsertId(), 'nama' => $hasil['nama'], 'email' => $hasil['email'], 'peran' => 'pemohon'];
+            if (!$r) {
+                // 2) akun baru: wajib registrasi (nama, nomor telepon, unit) sebelum dibuatkan akun
+                $d = $in['daftar'] ?? null;
+                if (!is_array($d)) kirim_json(['perlu_daftar' => true, 'email' => $hasil['email'], 'nama' => $hasil['nama']]);
+                $nama = mb_substr(trim(preg_replace('/\s+/u', ' ', (string) ($d['nama'] ?? ''))), 0, 80);
+                $tel = preg_replace('/[\s\-]/', '', (string) ($d['telepon'] ?? ''));
+                $unit = mb_substr(trim(preg_replace('/\s+/u', ' ', (string) ($d['unit'] ?? ''))), 0, 100);
+                if (mb_strlen($nama) < 2) kirim_json(['error' => 'Nama lengkap minimal 2 karakter.', 'perlu_daftar' => true], 422);
+                if (!preg_match('/^(\+62|62|0)8[0-9]{7,12}$|^\+?[0-9]{9,15}$/', $tel)) kirim_json(['error' => 'Nomor telepon/WhatsApp tidak valid (contoh 081234567890).', 'perlu_daftar' => true], 422);
+                if (mb_strlen($unit) < 2) kirim_json(['error' => 'Isi fakultas / program studi / unit kerja.', 'perlu_daftar' => true], 422);
+                $peranBaru = ($d['mode'] ?? '') === 'ruang' ? 'pengguna' : 'pemohon';
+                $pdo->prepare('INSERT INTO pengguna (nama, email, sandi, peran, google, telepon, unit, dibuat) VALUES (?, ?, ?, ?, 1, ?, ?, ?)')
+                    ->execute([$nama, $hasil['email'], password_hash(bin2hex(random_bytes(16)), PASSWORD_DEFAULT), $peranBaru, $tel, $unit, date('Y-m-d H:i:s')]);
+                $r = ['id' => (int) $pdo->lastInsertId(), 'nama' => $nama, 'email' => $hasil['email'], 'peran' => $peranBaru];
             }
             mulai_sesi_akun($r);
             kirim_json(['ok' => true, 'pengguna' => data_pengguna($r)]);
