@@ -92,12 +92,23 @@
   .btn-geser { margin-top: .5rem; padding: .65rem 1.8rem; border: 2px solid rgba(255,255,255,.9); background: transparent; color: #fff; border-radius: 999px; font: inherit; font-weight: 700; cursor: pointer; transition: background .2s, color .2s, transform .15s; }
   .btn-geser:hover { background: #fff; color: #0b2a4a; transform: translateY(-1px); } .isi-geser.b .btn-geser:hover { color: var(--forest-dark); }
 
-  /* layar laptop pendek / zoom besar: rapatkan supaya judul + kotak muat tanpa terpotong */
-  @media (min-width: 761px) and (max-height: 780px) {
-    body { padding: .9rem; gap: .65rem; }
-    .judul-situs { padding: .5rem 1.5rem .5rem 1.2rem; } .js-logo { height: 44px; padding-right: 1rem; } .judul-situs h1 { font-size: 1.4rem; } .judul-situs p { font-size: .64rem; margin-top: .2rem; }
-    .pane { padding: 1.5rem 2.6rem; }
-    .pane h2 { font-size: 1.6rem; }
+  /* layar laptop pendek / zoom besar: judul + kotak dirapatkan agar SELALU muat satu layar tanpa terpotong */
+  @media (min-width: 761px) and (max-height: 820px) {
+    body { padding: .6rem; gap: .5rem; }
+    .judul-situs { padding: .4rem 1.4rem .4rem 1rem; gap: .9rem; border-radius: 16px; }
+    .js-logo { height: 40px; padding-right: .9rem; }
+    .judul-situs h1 { font-size: 1.3rem; } .judul-situs p { font-size: .6rem; margin-top: .15rem; letter-spacing: .16em; }
+    .box { height: calc(100vh - 6.4rem); height: calc(100dvh - 6.4rem); min-height: 0; border-radius: 24px; }
+    .pane { padding: 1rem 2.6rem; }
+    .pane h2 { font-size: 1.45rem; }
+    .field { margin-bottom: .5rem; } .field label { margin-bottom: .2rem; } .field input { padding: .52rem .85rem; }
+    .kirim { padding: .68rem; } .google-blok { margin-top: .55rem; } .google-blok .atau { margin-bottom: .45rem; }
+    .google-btn { padding: .58rem 2.6rem; } .google-ket { display: none; }
+    .demo { margin-top: .6rem; padding: .4rem .7rem; }
+  }
+  @media (min-width: 761px) and (max-height: 600px) {
+    .demo { display: none; }
+    .pane h2 { font-size: 1.3rem; }
   }
 
   /* ---------- ponsel: banner bergerak + saklar geser + formulir meluncur ---------- */
