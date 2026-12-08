@@ -393,7 +393,7 @@
     async function setelahToken(b, tok) {
       tokenAktif = tok; info(b, 'Memeriksa akun Google…');
       try {
-        var r = await kirim({ aksi: 'google', access_token: tok });
+        var r = await kirim({ aksi: 'google', access_token: tok, mode: modeAktif });
         if (r.data && r.data.perlu_daftar) { info(b, 'Akun baru: lengkapi pendaftaran.'); bukaDaftar(r.data); return; }
         if (!r.ok || !r.data || !r.data.pengguna) { info(b, (r.data && r.data.error) || 'Masuk dengan Google gagal.', true); return; }
         info(b, 'Login berhasil. Membuka halaman Anda…');

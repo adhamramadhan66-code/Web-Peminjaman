@@ -116,6 +116,12 @@ try {
                     ->execute([$nama, $hasil['email'], password_hash(bin2hex(random_bytes(16)), PASSWORD_DEFAULT), $peranBaru, $tel, $unit, date('Y-m-d H:i:s')]);
                 $r = ['id' => (int) $pdo->lastInsertId(), 'nama' => $nama, 'email' => $hasil['email'], 'peran' => $peranBaru];
             }
+            // 3) akun lama (bukan admin): peran mengikuti tab yang dipakai masuk, supaya tab Ruang -> pengguna & tab Mobil -> pemohon
+            $mode = (string) ($in['mode'] ?? ($in['daftar']['mode'] ?? ''));
+            if (in_array($mode, ['ruang', 'mobil'], true) && in_array($r['peran'], ['pengguna', 'pemohon'], true)) {
+                $peranTab = $mode === 'ruang' ? 'pengguna' : 'pemohon';
+                if ($r['peran'] !== $peranTab) { $pdo->prepare('UPDATE pengguna SET peran = ? WHERE id = ?')->execute([$peranTab, $r['id']]); $r['peran'] = $peranTab; }
+            }
             mulai_sesi_akun($r);
             kirim_json(['ok' => true, 'pengguna' => data_pengguna($r)]);
 
