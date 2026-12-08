@@ -264,9 +264,8 @@
   <form class="mod-kartu" id="formDaftarGoogle" novalidate>
     <h3 id="mdJudul">Lengkapi pendaftaran</h3>
     <p class="mod-sub">Akun Google ini belum terdaftar. Isi data berikut untuk membuat akun.</p>
-    <div class="field"><label for="md-email">Email kampus</label><input id="md-email" type="email" readonly></div>
-    <div class="field"><label for="md-nama">Nama lengkap</label><input id="md-nama" type="text" maxlength="80" autocomplete="name" placeholder="Nama lengkap"></div>
-    <div class="field"><label for="md-tel">Nomor telepon / WhatsApp</label><input id="md-tel" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" placeholder="081234567890"></div>
+    <div class="field"><label for="md-nama">Nama</label><input id="md-nama" type="text" maxlength="80" autocomplete="name" placeholder="Nama"></div>
+    <div class="field"><label for="md-tel">Nomor telepon / WhatsApp</label><input id="md-tel" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" placeholder="Nomor aktif"></div>
     <div class="field"><label for="md-unit">Fakultas / Prodi / Unit kerja</label><input id="md-unit" type="text" maxlength="100" placeholder="Contoh: Informatika / Biro Umum"></div>
     <p class="mod-pesan" id="mdPesan" role="alert"></p>
     <div class="mod-aksi"><button type="button" id="mdBatal">Batal</button><button type="submit" class="utama" id="mdKirim">Daftar &amp; Masuk</button></div>
@@ -366,7 +365,6 @@
       location.replace(tujuan(p.peran)); return true;
     }
     function bukaDaftar(d) {
-      document.getElementById('md-email').value = d.email || '';
       document.getElementById('md-nama').value = d.nama || '';
       document.getElementById('md-tel').value = ''; document.getElementById('md-unit').value = '';
       mdPesan.textContent = ''; mod.hidden = false;
