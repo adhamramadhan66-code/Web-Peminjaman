@@ -166,7 +166,7 @@
   .google-btn { position: relative; display: flex; align-items: center; justify-content: center; gap: .65rem; width: 100%; padding: .78rem 2.6rem; border-radius: 14px; border: 1px solid var(--garis); background: var(--card); color: var(--ink); font: inherit; font-weight: 700; font-size: .92rem; cursor: pointer; box-shadow: 0 1px 2px rgba(0,0,0,.08); transition: transform .15s ease, box-shadow .2s ease, border-color .2s ease; -webkit-tap-highlight-color: transparent; }
   .google-btn:hover { border-color: #4285F4; box-shadow: 0 10px 24px -14px rgba(66,133,244,.9); transform: translateY(-1px); }
   .google-btn:active { transform: translateY(0) scale(.99); }
-  .google-btn:disabled { opacity: .65; cursor: progress; transform: none; }
+  .google-btn:disabled { opacity: .65; cursor: default; transform: none; }
   .google-btn .gb-panah { position: absolute; right: 1rem; opacity: .45; transition: transform .2s ease, opacity .2s ease; }
   .google-btn:hover .gb-panah { transform: translateX(3px); opacity: .9; }
   .mod-daftar { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 1rem; background: rgba(2,6,23,.6); }
@@ -413,17 +413,22 @@
     Array.prototype.forEach.call(bloks, function (b) {
       var tombol = b.querySelector('.google-btn');
       tombol.addEventListener('click', async function () {
-        modeAktif = b.dataset.mode; btnAktif = tombol; reset(b);
+        modeAktif = b.dataset.mode; btnAktif = tombol; tokenAktif = ''; reset(b);
         tombol.disabled = true;
         try {
           if (!cfg) { var r0 = await fetch('api/auth.php?google=1', { cache: 'no-store' }); cfg = await r0.json(); }
           if (!cfg || !cfg.client_id) { info(b, 'Login Google belum aktif. Pengelola web perlu memasang Google Client ID (lihat api/config_google.contoh.php).', true); tombol.disabled = false; return; }
           await muatGsi();
         } catch (x) { info(b, 'Tidak dapat memuat Google. Periksa koneksi internet Anda.', true); tombol.disabled = false; return; }
+        // pengaman: jendela Google ditutup tanpa memanggil callback (mis. tertutup tak sengaja) -> tombol tidak boleh macet "loading"
+        var bebas = function () { tombol.disabled = false; clearTimeout(batas); window.removeEventListener('focus', saatFokus); };
+        var batas = setTimeout(bebas, 90000);
+        var saatFokus = function () { setTimeout(function () { if (tombol.disabled && !tokenAktif) bebas(); }, 1500); };
+        window.addEventListener('focus', saatFokus);
         var klien = google.accounts.oauth2.initTokenClient({
           client_id: cfg.client_id, scope: 'openid email profile', hd: cfg.domain,
-          callback: function (resp) { tombol.disabled = false; if (resp && resp.access_token) setelahToken(b, resp.access_token); else info(b, 'Masuk dibatalkan atau ditolak oleh Google.', true); },
-          error_callback: function () { tombol.disabled = false; info(b, 'Jendela Google ditutup atau diblokir browser (izinkan pop-up).', true); }
+          callback: function (resp) { bebas(); if (resp && resp.access_token) setelahToken(b, resp.access_token); else info(b, 'Masuk dibatalkan atau ditolak oleh Google.', true); },
+          error_callback: function () { bebas(); info(b, 'Jendela Google ditutup atau diblokir browser (izinkan pop-up).', true); }
         });
         klien.requestAccessToken({ prompt: 'select_account', hd: cfg.domain });
       });
