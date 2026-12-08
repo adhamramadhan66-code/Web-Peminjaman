@@ -31,7 +31,13 @@ function mulai_sesi_akun(array $r): void
 
 try {
     if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['google'])) {   // publik: dipakai halaman login untuk tombol Google
-        kirim_json(['client_id' => google_client_id(db()), 'domain' => DOMAIN_KAMPUS]);
+        $hasil = ['client_id' => google_client_id(db()), 'domain' => DOMAIN_KAMPUS];
+        if (isset($_GET['cek']) && in_array($_SERVER['REMOTE_ADDR'] ?? '', ['127.0.0.1', '::1'], true)) {   // diagnosis: hanya dari komputer ini
+            $berkas = __DIR__ . DIRECTORY_SEPARATOR . 'config_google.php';
+            $hasil['cek'] = ['mencari_berkas' => $berkas, 'berkas_ada' => is_file($berkas), 'isi_berkas_terbaca' => is_file($berkas) ? (defined('GOOGLE_CLIENT_ID') ? 'ya' : 'tidak (baris const GOOGLE_CLIENT_ID tidak ditemukan)') : '-',
+                'berkas_mirip' => array_values(array_filter(scandir(__DIR__), fn($f) => stripos($f, 'google') !== false))];
+        }
+        kirim_json($hasil);
     }
     if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         $p = pengguna_sekarang();
