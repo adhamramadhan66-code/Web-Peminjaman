@@ -4,19 +4,19 @@
     const { el, api, toast } = window.KP;
     const $ = (id) => document.getElementById(id);
     const API = 'api/akun.php';
-    const label = (a) => a.peran === 'admin' ? (a.utama ? 'Admin utama' : 'Admin') : 'User';
+    const label = (a) => a.peran === 'admin' ? (a.utama ? 'Admin utama' : 'Admin') : a.peran === 'pemohon' ? 'Mobil Dinas' : 'Peminjam Ruang';
     const state = { gid: '', gsiMuat: false, akun: [], saya: 0, sayaUtama: false, filter: 'semua', cari: '', mode: 'tambah', google: false, edit: null };
 
     function render() {
         const q = state.cari.trim().toLowerCase();
-        const rows = state.akun.filter((a) => (state.filter === 'semua' || (state.filter === 'admin') === (a.peran === 'admin')) && (!q || (a.nama + ' ' + a.email).toLowerCase().includes(q)));
+        const rows = state.akun.filter((a) => (state.filter === 'semua' || a.peran === state.filter) && (!q || (a.nama + ' ' + a.email).toLowerCase().includes(q)));
         const body = $('akunBody'); body.textContent = '';
         if (!rows.length) { const tr = el('tr', 'empty-row'), td = el('td', null, 'Tidak ada akun.'); td.colSpan = 5; tr.appendChild(td); body.appendChild(tr); }
         rows.forEach((a) => {
             const tr = el('tr');
             const n = el('td'); n.appendChild(el('strong', null, a.nama)); if (a.id === state.saya) n.appendChild(el('span', 'akun-ket', ' (Anda)')); tr.appendChild(n);
             tr.appendChild(el('td', null, a.email));
-            const p = el('td'); p.appendChild(el('span', 'chip-peran ' + (a.peran === 'admin' ? 'admin' : 'pemohon'), label(a))); tr.appendChild(p);
+            const p = el('td'); p.appendChild(el('span', 'chip-peran ' + a.peran, label(a))); tr.appendChild(p);
             tr.appendChild(el('td', null, a.google ? 'Google kampus' : 'Kata sandi'));
             const ak = el('td', 'aksi');
             const bisaUbah = a.peran !== 'admin' || state.sayaUtama || a.id === state.saya;
@@ -24,13 +24,15 @@
             if (a.id !== state.saya && !a.utama && (a.peran !== 'admin' || state.sayaUtama)) { ak.appendChild(document.createTextNode(' ')); const hp = el('button', 'btn danger', 'Hapus'); hp.type = 'button'; hp.addEventListener('click', () => hapus(a)); ak.appendChild(hp); }
             tr.appendChild(ak); body.appendChild(tr);
         });
-        $('akunInfo').textContent = state.akun.length + ' akun · ' + state.akun.filter((a) => a.peran === 'admin').length + ' admin · ' + state.akun.filter((a) => a.peran !== 'admin').length + ' user';
+        const n = (r) => state.akun.filter((a) => a.peran === r).length;
+        $('akunInfo').textContent = state.akun.length + ' akun · ' + n('admin') + ' admin · ' + n('pengguna') + ' peminjam ruang · ' + n('pemohon') + ' mobil dinas';
     }
 
     function tabs() {
         const box = $('peranTabs'); box.textContent = '';
-        [['semua', 'Semua'], ['admin', 'Admin'], ['user', 'User']].forEach(([k, t]) => {
-            const b = el('button', state.filter === k ? 'active' : '', t); b.type = 'button';
+        [['semua', 'Semua'], ['admin', 'Admin'], ['pengguna', 'Peminjam Ruang'], ['pemohon', 'Mobil Dinas']].forEach(([k, t]) => {
+            const c = k === 'semua' ? state.akun.length : state.akun.filter((a) => a.peran === k).length;
+            const b = el('button', state.filter === k ? 'active' : '', t + ' (' + c + ')'); b.type = 'button';
             b.addEventListener('click', () => { state.filter = k; tabs(); render(); }); box.appendChild(b);
         });
     }
@@ -47,7 +49,7 @@
         state.mode = mode; state.edit = a || null;
         const ubah = mode === 'ubah';
         $('aNama').value = a ? a.nama : ''; $('aEmail').value = a ? a.email : ''; $('aEmail').disabled = ubah;
-        $('aPeran').value = a && a.peran === 'admin' ? 'admin' : 'user';
+        $('aPeran').value = a ? a.peran : 'pengguna';
         $('aPeran').querySelector('option[value="admin"]').hidden = !state.sayaUtama; $('aPeran').disabled = !!(a && a.utama); $('aSandi').value = '';
         $('aSandiLabel').textContent = ubah ? 'Kata sandi baru (kosongkan bila tidak diganti)' : 'Kata sandi';
         aturMode();

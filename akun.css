@@ -3,8 +3,8 @@
 .akun-tbl td.aksi { text-align: right; white-space: nowrap; }
 .chip-peran { display: inline-block; font-size: .72rem; padding: .15rem .6rem; border-radius: 999px; background: var(--surface-3); }
 .chip-peran.admin { background: rgba(245,158,11,.15); color: #f59e0b; }
-.chip-peran.pemohon { background: rgba(16,185,129,.15); color: var(--green); }
-.chip-peran.pengguna { background: rgba(96,165,250,.15); color: #60a5fa; }
+.chip-peran.pemohon { background: rgba(14,165,233,.15); color: #0ea5e9; }
+.chip-peran.pengguna { background: rgba(16,185,129,.15); color: var(--green); }
 .akun-google { margin-top: 1rem; }
 .akun-google .field { margin: .75rem 0; max-width: 560px; }
 .akun-google label, .modal-akun label { display: block; font-size: .8rem; color: var(--text-muted); margin-bottom: .35rem; }
