@@ -20,6 +20,7 @@
             tr.appendChild(el('td', null, a.google ? 'Google kampus' : 'Kata sandi'));
             const ak = el('td', 'aksi');
             const bisaUbah = a.peran !== 'admin' || state.sayaUtama || a.id === state.saya;
+            if (state.sayaUtama && !a.utama) { const ut = el('button', 'btn', 'Jadikan admin utama'); ut.type = 'button'; ut.addEventListener('click', () => jadikanUtama(a)); ak.appendChild(ut); ak.appendChild(document.createTextNode(' ')); }
             if (bisaUbah) { const ub = el('button', 'btn', 'Ubah'); ub.type = 'button'; ub.addEventListener('click', () => buka('ubah', a)); ak.appendChild(ub); }
             if (a.id !== state.saya && !a.utama && (a.peran !== 'admin' || state.sayaUtama)) { ak.appendChild(document.createTextNode(' ')); const hp = el('button', 'btn danger', 'Hapus'); hp.type = 'button'; hp.addEventListener('click', () => hapus(a)); ak.appendChild(hp); }
             tr.appendChild(ak); body.appendChild(tr);
@@ -101,6 +102,10 @@
         finally { btn.disabled = false; }
     }
 
+    async function jadikanUtama(a) {
+        if (!confirm('Jadikan ' + a.nama + ' (' + a.email + ') sebagai ADMIN UTAMA?\nAkunnya otomatis menjadi admin. Anda tetap admin biasa, tetapi tidak lagi bisa menambah/mengubah/menghapus admin lain.')) return;
+        try { await api(API, { aksi: 'jadikan_utama', id: a.id }); toast(a.nama + ' sekarang admin utama.'); await muat(); } catch (err) { toast(err.message, true); }
+    }
     async function hapus(a) {
         if (!confirm('Hapus akun ' + a.nama + ' (' + a.email + ')? Data peminjaman miliknya tetap tersimpan.')) return;
         try { await api(API, { aksi: 'hapus', id: a.id }); toast('Akun dihapus.'); await muat(); } catch (err) { toast(err.message, true); }

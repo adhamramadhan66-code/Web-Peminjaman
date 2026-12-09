@@ -25,7 +25,10 @@ function rapi(string $v, int $maks): string { return mb_substr(trim(preg_replace
 try {
     $pdo = db();
     $admin = butuh_admin();
-    $utamaId = (int) $pdo->query("SELECT MIN(id) FROM pengguna WHERE peran = 'admin'")->fetchColumn();   // admin utama = admin pertama
+    // admin utama = yang ditetapkan di pengaturan (admin_utama_id) bila masih admin; kalau belum ada, admin pertama
+    $utamaId = (int) $pdo->query("SELECT MIN(id) FROM pengguna WHERE peran = 'admin'")->fetchColumn();
+    $tetap = (int) $pdo->query("SELECT nilai FROM pengaturan WHERE kunci = 'admin_utama_id'")->fetchColumn();
+    if ($tetap > 0) { $c = $pdo->prepare("SELECT COUNT(*) FROM pengguna WHERE id = ? AND peran = 'admin'"); $c->execute([$tetap]); if ((int) $c->fetchColumn() === 1) $utamaId = $tetap; }
     $saya_utama = $admin['id'] === $utamaId;
 
     if ($_SERVER['REQUEST_METHOD'] === 'GET') {
@@ -116,6 +119,16 @@ try {
             if ($peran === false) kirim_json(['error' => 'Akun tidak ditemukan.'], 404);
             if ($peran === 'admin' && !$saya_utama) kirim_json(['error' => 'Hanya admin utama yang dapat menghapus admin.'], 403);
             $pdo->prepare('DELETE FROM pengguna WHERE id = ?')->execute([$id]);
+            kirim_json(['ok' => true]);
+
+        case 'jadikan_utama':
+            if (!$saya_utama) kirim_json(['error' => 'Hanya admin utama yang dapat menyerahkan peran admin utama.'], 403);
+            $id = (int) ($in['id'] ?? 0);
+            $c = $pdo->prepare('SELECT COUNT(*) FROM pengguna WHERE id = ?'); $c->execute([$id]);
+            if ((int) $c->fetchColumn() !== 1) kirim_json(['error' => 'Akun tidak ditemukan.'], 404);
+            $pdo->prepare("UPDATE pengguna SET peran = 'admin' WHERE id = ?")->execute([$id]);
+            $pdo->prepare("DELETE FROM pengaturan WHERE kunci = 'admin_utama_id'")->execute();
+            $pdo->prepare("INSERT INTO pengaturan (kunci, nilai) VALUES ('admin_utama_id', ?)")->execute([(string) $id]);
             kirim_json(['ok' => true]);
 
         case 'client_id':
