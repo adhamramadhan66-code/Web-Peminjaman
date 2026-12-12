@@ -2,15 +2,24 @@
    Dipakai halaman Peminjaman dan Jadwal Ruang. Alasan WAJIB diisi: server mengirimkannya ke pemohon lewat menu Pesan
    (bila pemohon punya akun) dan menyimpannya di data peminjaman.
 
-     window.KPAlasan.minta({ mode: 'tolak' | 'batal', info: [[label, isi], ...], punyaAkun: true | false | undefined })
+     window.KPAlasan.minta({ mode: 'tolak' | 'batal', jenis: 'ruang' | 'mobil', info: [[label, isi], ...], punyaAkun: true | false | undefined })
        -> Promise<string | null>   (teks alasan, atau null bila dibatalkan) */
 (function () {
     'use strict';
-    const CEPAT = {
+    // Daftar alasan cepat dan teks dialog dibedakan menurut jenis layanan (ruang / mobil dinas).
+    const CEPAT_RUANG = {
         tolak: ['Ruang bentrok dengan jadwal lain', 'Ruang tidak tersedia pada tanggal tersebut', 'Jumlah peserta melebihi kapasitas ruang', 'Data pengajuan belum lengkap', 'Kegiatan tidak sesuai ketentuan penggunaan ruang'],
         batal: ['Ruang dipakai untuk kegiatan yang lebih mendesak', 'Ruang sedang diperbaiki / dirawat', 'Ada perubahan jadwal kuliah atau kegiatan', 'Kegiatan dipindahkan ke ruang lain'],
     };
-    const TEKS = {
+    const CEPAT_MOBIL = {
+        tolak: ['Mobil tidak tersedia pada tanggal tersebut', 'Mobil bentrok dengan pemakaian lain', 'Mobil sedang diperbaiki / servis', 'Data pengajuan (tujuan atau waktu) belum lengkap', 'Keperluan tidak sesuai ketentuan penggunaan mobil dinas'],
+        batal: ['Mobil dipakai untuk keperluan yang lebih mendesak', 'Mobil sedang diperbaiki / servis', 'Ada perubahan jadwal kegiatan', 'Pemakaian dialihkan ke mobil lain'],
+    };
+    const TEKS_MOBIL = {
+        tolak: { judul: 'Tolak pengajuan mobil dinas', sub: 'Tulis alasannya supaya pemohon tahu apa masalahnya dan bisa mengajukan ulang dengan benar.', tombol: 'Tolak pengajuan' },
+        batal: { judul: 'Batalkan pemakaian mobil dinas', sub: 'Pemakaian ini sudah disetujui. Jelaskan alasan pembatalannya agar pemohon tidak bingung.', tombol: 'Batalkan pemakaian' },
+    };
+    const TEKS_RUANG = {
         tolak: { judul: 'Tolak pengajuan', sub: 'Tulis alasannya supaya pemohon tahu apa masalahnya dan bisa mengajukan ulang dengan benar.', tombol: 'Tolak pengajuan' },
         batal: { judul: 'Batalkan peminjaman', sub: 'Peminjaman ini sudah disetujui. Jelaskan alasan pembatalannya agar pemohon tidak bingung.', tombol: 'Batalkan peminjaman' },
     };
@@ -22,7 +31,8 @@
         o = o || {};
         if (terbuka) return Promise.resolve(null);
         terbuka = true;
-        const mode = o.mode === 'batal' ? 'batal' : 'tolak', t = TEKS[mode];
+        const mode = o.mode === 'batal' ? 'batal' : 'tolak', mobil = o.jenis === 'mobil';
+        const t = (mobil ? TEKS_MOBIL : TEKS_RUANG)[mode], CEPAT = mobil ? CEPAT_MOBIL : CEPAT_RUANG;
         const sebelumnya = document.activeElement;
 
         return new Promise((selesai) => {

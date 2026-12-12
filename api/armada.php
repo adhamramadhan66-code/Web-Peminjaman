@@ -181,10 +181,13 @@ try {
             $r = baris_armada($pdo, (int) ($in['id'] ?? 0));
             if (!$r) keluar(['error' => 'Data tidak ditemukan.'], 404);
             $alasan = potong($in['alasan'] ?? '', 255);
-            if ($alasan === '') keluar(['error' => 'Alasan penolakan wajib diisi.'], 422);
+            if (mb_strlen($alasan) < 3) keluar(['error' => 'Alasan wajib diisi (minimal 3 karakter) supaya pemohon tahu penyebabnya.'], 422);
+            $statusLama = (string) $r['status'];
             $pdo->prepare("UPDATE pemakaian_armada SET status = 'ditolak', catatan = ? WHERE id = ?")->execute([$alasan, $r['id']]);
-            pesan_armada_otomatis($pdo, 'ke_pemohon', $r, $r['status'] === 'disetujui' ? 'Pemakaian mobil dinas dibatalkan oleh admin' : 'Pengajuan mobil dinas ditolak', $alasan, (int) $admin['id']);
-            keluar(['ok' => true]);
+            $punyaAkun = (int) ($r['pengguna_id'] ?? 0) > 0;
+            // Pesan hanya dikirim bila baru berubah menjadi ditolak (tidak terkirim dua kali).
+            if ($statusLama !== 'ditolak') pesan_armada_otomatis($pdo, 'ke_pemohon', $r, $statusLama === 'disetujui' ? 'Pemakaian mobil dinas dibatalkan oleh admin' : 'Pengajuan mobil dinas ditolak', $alasan, (int) $admin['id']);
+            keluar(['ok' => true, 'pesan_terkirim' => $punyaAkun && $statusLama !== 'ditolak', 'punya_akun' => $punyaAkun]);
 
         case 'kampus':      // titik kampus: tujuan akhir "sudah tiba" bagi pemohon
             if ($err = simpan_kampus($pdo, $in)) keluar(['error' => $err], 422);

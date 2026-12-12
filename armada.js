@@ -96,11 +96,12 @@
             const batal = r.status === 'disetujui';
             tombol(box, 'no', 'x', batal ? 'Batalkan' : 'Tolak', async () => {
                 const alasan = await window.KPAlasan.minta({
-                    mode: batal ? 'batal' : 'tolak', punyaAkun: false,
+                    mode: batal ? 'batal' : 'tolak', jenis: 'mobil', punyaAkun: (r.pengguna_id | 0) > 0,
                     info: [['Tujuan', r.tujuan], ['Pemohon', r.pemohon || '-'], ['Armada', r.armada_kode], ['Waktu', rentang(r) + ', ' + waktu(r)]],
                 });
                 if (alasan === null) return;
-                kirim({ aksi: 'tolak', id: r.id, alasan }, batal ? 'Pemakaian dibatalkan' : 'Pengajuan ditolak');
+                kirim({ aksi: 'tolak', id: r.id, alasan }, (d) => (batal ? 'Pemakaian dibatalkan' : 'Pengajuan ditolak')
+                    + (d && d.pesan_terkirim ? '. Alasan dikirim ke pemohon lewat Pesan.' : d && d.punya_akun === false ? '. Pemohon tidak punya akun, alasan hanya dicatat.' : ''));
             });
         }
         tombol(box, '', 'pencil', 'Ubah', () => bukaForm(r));
@@ -146,7 +147,7 @@
         } catch (err) { setStatus('error', 'Gagal tersambung'); toast(err.message, true); }
     }
     async function kirim(payload, pesan) {
-        try { await api(API, payload); toast(pesan); await muat(true); }
+        try { const d = await api(API, payload); toast(typeof pesan === 'function' ? pesan(d) : pesan); await muat(true); }
         catch (err) { toast(err.message, true); }
     }
 
