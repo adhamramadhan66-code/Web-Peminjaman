@@ -77,5 +77,6 @@
         if (!same(now, today)) { today = now; renderAll(); }
     }, 60000);
 
+    window.kampuslyPilihTanggal = setAnchor;   // dipakai tombol "Kembali ke hari ini"
     renderAll();
 })();

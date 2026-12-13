@@ -1,0 +1,30 @@
+/* Beranda: kartu Ruang/Mobil, kalender dropdown, dan peta mobil dinas. */
+.kpi-top { display: flex; justify-content: space-between; align-items: flex-start; gap: .5rem; }
+.kpi-top .kpi-title { margin-bottom: .5rem; }
+.kpi-grup { display: inline-block; font-size: .65rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: .1rem .45rem; border-radius: 999px; background: rgba(16,185,129,.16); color: var(--green); margin-right: .25rem; vertical-align: 1px; }
+.kpi-grup.mobil { background: rgba(37,99,235,.16); color: #2563eb; }
+.kpi-card.dark .kpi-grup { background: rgba(255,255,255,.16); color: #fff; }
+.kpi-tgl { display: inline-flex; align-items: center; gap: .25rem; flex: none; font: inherit; font-size: .72rem; font-weight: 600; color: inherit; background: rgba(128,128,128,.14); border: 0; border-radius: 999px; padding: .25rem .55rem; cursor: pointer; }
+.kpi-tgl:hover { background: rgba(128,128,128,.26); }
+.kpi-tgl svg { width: .85rem; height: .85rem; }
+
+.kal-pop { position: fixed; z-index: 60; width: 18.5rem; max-width: calc(100vw - 1.5rem); background: var(--card-bg); color: var(--text-main); border-radius: 1rem; padding: 1rem; box-shadow: 0 0 0 1px var(--border-color), 0 12px 32px rgba(0,0,0,.22); }
+.kal-pop[hidden] { display: none; }
+.kal-pop .calendar-header { margin-bottom: .75rem; }
+.kal-pop .calendar-header h3 { font-size: .95rem; }
+.kal-pop .mini-dates button { height: 2rem; }
+.kal-hariini { display: block; width: 100%; margin-top: .6rem; font: inherit; font-size: .8rem; font-weight: 600; color: var(--green); background: none; border: 0; cursor: pointer; padding: .25rem; }
+
+.mobil-card { display: flex; flex-direction: column; min-width: 0; }
+.mobil-card .chart-header { margin-bottom: .75rem; }
+.mp-dot { width: .7rem; height: .7rem; border-radius: 50%; background: #16a34a; box-shadow: 0 0 0 4px rgba(22,163,74,.2); flex: none; }
+.mp-dot.putus { background: #94a3b8; box-shadow: 0 0 0 4px rgba(148,163,184,.2); }
+.mp-peta { height: 300px; border-radius: .75rem; overflow: hidden; background: var(--surface-2); z-index: 0; }
+.mp-daftar { display: flex; flex-direction: column; gap: .4rem; margin-top: .75rem; max-height: 9rem; overflow: auto; }
+.mp-item { display: flex; align-items: center; gap: .6rem; width: 100%; text-align: left; font: inherit; font-size: .8rem; color: inherit; background: var(--surface-2); border: 0; border-radius: .6rem; padding: .5rem .65rem; cursor: pointer; }
+.mp-item b { flex: none; background: #2563eb; color: #fff; border-radius: 999px; padding: .1rem .5rem; font-size: .72rem; }
+.mp-item.putus b { background: #dc2626; }
+.mp-item span { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mp-item small { color: var(--text-muted); flex: none; }
+.mp-kosong { font-size: .8rem; color: var(--text-muted); margin: 0; }
+@media (max-width: 900px) { .mp-peta { height: 260px; } }

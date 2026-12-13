@@ -18,7 +18,9 @@
         })();
     </script>
     <title>TSU Beranda | Kampusly</title>
-    <link rel="stylesheet" href="style.css?v=23">
+    <link rel="stylesheet" href="style.css?v=24">
+    <link rel="stylesheet" href="armada.css?v=5">
+    <link rel="stylesheet" href="dashboard-mobil.css?v=1">
     <link rel="stylesheet" href="jadwal.css?v=5">
     <link rel="stylesheet" href="pesan.css?v=6">
     <link rel="stylesheet" href="profil.css?v=2">
@@ -153,28 +155,50 @@
         </div>
 
         <!-- FILTERS -->
-        <!-- KPI CARDS -->
+        <!-- KPI CARDS: 2 kartu Peminjaman Ruang + 2 kartu Mobil Dinas -->
         <div class="kpi-grid">
             <div class="kpi-card dark">
-                <p class="kpi-title">Total Ruang</p>
-                <h3 class="kpi-value" id="kpiRuang">-</h3>
-                <p class="kpi-trend positive"><i data-lucide="building-2"></i> <span id="kpiRuangSub">memuat…</span></p>
-            </div>
-            <div class="kpi-card">
-                <p class="kpi-title" id="kpiPakaiLabel">Sedang Dipakai</p>
-                <h3 class="kpi-value" id="kpiPakai">-</h3>
-                <p class="kpi-trend positive"><i data-lucide="activity"></i> <span id="kpiPakaiSub">memuat…</span></p>
-            </div>
-            <div class="kpi-card">
-                <p class="kpi-title" id="kpiAgendaLabel">Agenda Hari Ini</p>
+                <div class="kpi-top">
+                    <p class="kpi-title"><span class="kpi-grup">Ruang</span> <span id="kpiAgendaLabel">Agenda Hari Ini</span></p>
+                    <button type="button" class="kpi-tgl" data-kal aria-haspopup="true" aria-expanded="false" title="Pilih tanggal"><i data-lucide="calendar-days"></i><span class="kpi-tgl-teks">Hari ini</span><i data-lucide="chevron-down"></i></button>
+                </div>
                 <h3 class="kpi-value" id="kpiAgenda">-</h3>
-                <p class="kpi-trend positive"><i data-lucide="calendar-days"></i> <span id="kpiAgendaSub">memuat…</span></p>
+                <p class="kpi-trend positive"><i data-lucide="door-open"></i> <span id="kpiAgendaSub">memuat…</span></p>
             </div>
             <div class="kpi-card">
-                <p class="kpi-title">Menunggu Persetujuan</p>
+                <p class="kpi-title"><span class="kpi-grup">Ruang</span> Menunggu Persetujuan</p>
                 <h3 class="kpi-value" id="kpiMenunggu">-</h3>
                 <p class="kpi-trend negative"><i data-lucide="clock"></i> <a href="peminjaman.html?status=menunggu">Buka daftar pengajuan</a></p>
             </div>
+            <div class="kpi-card dark">
+                <div class="kpi-top">
+                    <p class="kpi-title"><span class="kpi-grup mobil">Mobil</span> <span id="kpiMobilJadwalLabel">Terjadwal Hari Ini</span></p>
+                    <button type="button" class="kpi-tgl" data-kal aria-haspopup="true" aria-expanded="false" title="Pilih tanggal"><i data-lucide="calendar-days"></i><span class="kpi-tgl-teks">Hari ini</span><i data-lucide="chevron-down"></i></button>
+                </div>
+                <h3 class="kpi-value" id="kpiMobilJadwal">-</h3>
+                <p class="kpi-trend positive"><i data-lucide="car"></i> <span id="kpiMobilJadwalSub">memuat…</span></p>
+            </div>
+            <div class="kpi-card">
+                <p class="kpi-title"><span class="kpi-grup mobil">Mobil</span> Sedang Jalan</p>
+                <h3 class="kpi-value" id="kpiMobilJalan">-</h3>
+                <p class="kpi-trend positive"><i data-lucide="navigation"></i> <span id="kpiMobilJalanSub">memuat…</span></p>
+            </div>
+        </div>
+
+        <!-- Kalender kecil (dropdown) untuk memilih tanggal; id-nya dipakai script.js -->
+        <div class="kal-pop" id="calPop" hidden role="dialog" aria-label="Pilih tanggal">
+            <div class="calendar-header">
+                <h3 id="calTitle"></h3>
+                <div class="calendar-nav">
+                    <button type="button" class="cal-nav-btn" id="calPrev" aria-label="Bulan sebelumnya"><i data-lucide="chevron-left"></i></button>
+                    <button type="button" class="cal-nav-btn" id="calNext" aria-label="Bulan berikutnya"><i data-lucide="chevron-right"></i></button>
+                </div>
+            </div>
+            <div class="mini-calendar">
+                <div class="mini-days"><div>Su</div><div>Mo</div><div>Tu</div><div>We</div><div>Th</div><div>Fr</div><div>Sa</div></div>
+                <div class="mini-dates" id="miniDates"></div>
+            </div>
+            <button type="button" class="kal-hariini" id="calHariIni">Kembali ke hari ini</button>
         </div>
 
         <!-- CHARTS AREA -->
@@ -199,19 +223,17 @@
                     <span><i></i>Tersedia</span><span><i class="dipakai"></i>Sedang dipakai</span><span><i class="dipinjam"></i>Dipinjam / Jadwal kuliah</span><span><i class="sk"></i>Pita biru: kuliah</span><span><i class="sg"></i>Pita ungu: dipinjam pihak lain</span>
                 </div>
             </div>
-            <div class="chart-card side-chart">
-                <div class="calendar-header">
-                    <h3 id="calTitle"></h3>
-                    <div class="calendar-nav">
-                        <button type="button" class="cal-nav-btn" id="calPrev" aria-label="Bulan sebelumnya"><i data-lucide="chevron-left"></i></button>
-                        <button type="button" class="cal-nav-btn" id="calNext" aria-label="Bulan berikutnya"><i data-lucide="chevron-right"></i></button>
+            <div class="chart-card side-chart mobil-card">
+                <div class="chart-header">
+                    <div>
+                        <h3>Mobil Dinas</h3>
+                        <p class="room-caption" id="mpInfo">Memuat posisi…</p>
                     </div>
+                    <span class="mp-dot putus" id="mpDot" title="Status pantauan"></span>
                 </div>
-                <div class="mini-calendar">
-                    <div class="mini-days"><div>Su</div><div>Mo</div><div>Tu</div><div>We</div><div>Th</div><div>Fr</div><div>Sa</div></div>
-                    <div class="mini-dates" id="miniDates"></div>
-                </div>
-                </div>
+                <div class="mp-peta" id="mpPeta" aria-label="Peta posisi mobil dinas"></div>
+                <div class="mp-daftar" id="mpDaftar"></div>
+            </div>
         </div>
 
         <!-- TABLE -->
@@ -313,10 +335,12 @@
             document.getElementById('heroFoto').addEventListener('error', () => { sec.hidden = true; main.classList.remove('ada-video'); });
         })();
     </script>
-    <script src="script.js?v=14"></script>
+    <script src="script.js?v=15"></script>
     <script src="ruang-hari-ini.js?v=9"></script>
-    <script src="dashboard-ringkas.js?v=2"></script>
+    <script src="dashboard-ringkas.js?v=3"></script>
     <script src="dashboard-armada.js?v=1"></script>
+    <script src="peta.js?v=3"></script>
+    <script src="dashboard-mobil.js?v=1"></script>
     <script>
         // Tombol tema gelap/terang
         (function () {

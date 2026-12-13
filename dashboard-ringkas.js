@@ -1,8 +1,8 @@
 /* Dashboard: kartu angka + tabel agenda untuk tanggal yang dipilih di kalender. */
 (function () {
     'use strict';
-    const $ = (id) => document.getElementById(id);
-    if (!$('agendaBody')) return;
+    const $ = (id) => document.getElementById(id) || { textContent: '', href: '' };  // elemen yang tidak ada diabaikan
+    if (!document.getElementById('agendaBody')) return;
     const pad = (n) => String(n).padStart(2, '0');
     const iso = (d) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
     const menit = (s) => { const [h, m] = s.split(':').map(Number); return h * 60 + m; };
