@@ -279,7 +279,7 @@ html[data-animasi="hemat"], html[data-animasi="hemat"] * , html[data-animasi="he
 .video-sec::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(0,0,0,.55) 0%, rgba(0,0,0,0) 38%); }
 .main-content > .video-sec { animation: none !important; }      /* jangan ikut animasi naik milik elemen lain */
 .main-content > .header { position: relative; z-index: 3; }
-.main-content.ada-video > .kpi-grid { position: relative; z-index: 2; margin-top: max(0px, calc(var(--hero-h) - 6.8rem)); }
+.main-content.ada-video > .beranda-2kol { position: relative; z-index: 2; margin-top: max(0px, calc(var(--hero-h) - 6.8rem)); }
 .main-content.ada-video > .header h2,
 .main-content.ada-video > .header .user-label { color: #fff; text-shadow: 0 1px 10px rgba(0,0,0,.55); }
 /* judul di atas video */
@@ -290,7 +290,7 @@ html[data-animasi="hemat"], html[data-animasi="hemat"] * , html[data-animasi="he
 .hero-teks .hero-sub { font-size: clamp(13px, 1.3vw, 16px); margin: 0; opacity: .92; }
 @media (max-width: 700px) {
     .main-content { --hero-h: clamp(260px, 46vh, 420px); }
-    .main-content.ada-video > .kpi-grid { margin-top: max(0px, calc(var(--hero-h) - 5.5rem)); }
+    .main-content.ada-video > .beranda-2kol { margin-top: max(0px, calc(var(--hero-h) - 5.5rem)); }
 }
 
 /* ---------- halaman Ajukan ruang ---------- */

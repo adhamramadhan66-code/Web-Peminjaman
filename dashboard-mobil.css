@@ -28,3 +28,27 @@
 .mp-item small { color: var(--text-muted); flex: none; }
 .mp-kosong { font-size: .8rem; color: var(--text-muted); margin: 0; }
 @media (max-width: 900px) { .mp-peta { height: 260px; } }
+
+/* Beranda 2 kolom: kiri = Peminjaman Ruang, kanan = Mobil Dinas */
+.beranda-2kol { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; align-items: start; margin-bottom: 1.5rem; }
+.beranda-2kol > .kolom { display: flex; flex-direction: column; gap: 1.5rem; min-width: 0; }
+.kolom .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; }
+.kolom .chart-card, .kolom .table-card, .kolom .armada-dash { margin: 0; }
+.kolom-mobil .kpi-grid > .kpi-card:nth-child(2) { --acc: 245, 158, 11; --acc-d: 180, 83, 9; --acc-l: 252, 211, 77; }
+.kolom-mobil .armada-dash { margin-top: 0; }
+.kolom .ad-kpi { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.kolom .ad-k { padding: .65rem .8rem; }
+.kolom .ad-k b { font-size: 1.35rem; }
+.kolom .ad-bars { height: 100px; }
+.kolom .ad-box { padding: .85rem; }
+.kolom .agenda-wrap { overflow-x: auto; }
+.kolom .agenda { width: 100%; min-width: 0; table-layout: auto; }
+.kolom .agenda th, .kolom .agenda td { padding: .55rem .45rem; font-size: .78rem; white-space: normal; overflow-wrap: anywhere; }
+.kolom-mobil .mp-peta { height: 300px; }
+@media (max-width: 1180px) { .kolom .ad-grid { grid-template-columns: 1fr; } }
+@media (max-width: 1000px) {
+    .beranda-2kol { grid-template-columns: 1fr; gap: 1rem; }
+    .kolom .ad-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .beranda-2kol > .kolom { gap: 1rem; }
+}
+@media (max-width: 760px) { .kolom .ad-kpi { grid-template-columns: repeat(2, minmax(0, 1fr)); } .kolom .ad-grid { grid-template-columns: 1fr; } }

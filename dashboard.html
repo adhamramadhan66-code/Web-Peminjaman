@@ -20,7 +20,7 @@
     <title>TSU Beranda | Kampusly</title>
     <link rel="stylesheet" href="style.css?v=24">
     <link rel="stylesheet" href="armada.css?v=5">
-    <link rel="stylesheet" href="dashboard-mobil.css?v=1">
+    <link rel="stylesheet" href="dashboard-mobil.css?v=4">
     <link rel="stylesheet" href="jadwal.css?v=5">
     <link rel="stylesheet" href="pesan.css?v=6">
     <link rel="stylesheet" href="profil.css?v=2">
@@ -154,34 +154,121 @@
             <p class="hero-sub khusus-pengguna">Cek jadwal, ajukan, dan pantau status peminjaman dalam satu tempat.</p>
         </div>
 
-        <!-- FILTERS -->
-        <!-- KPI CARDS: 2 kartu Peminjaman Ruang + 2 kartu Mobil Dinas -->
-        <div class="kpi-grid">
-            <div class="kpi-card dark">
-                <div class="kpi-top">
-                    <p class="kpi-title"><span class="kpi-grup">Ruang</span> <span id="kpiAgendaLabel">Agenda Hari Ini</span></p>
-                    <button type="button" class="kpi-tgl" data-kal aria-haspopup="true" aria-expanded="false" title="Pilih tanggal"><i data-lucide="calendar-days"></i><span class="kpi-tgl-teks">Hari ini</span><i data-lucide="chevron-down"></i></button>
+        <!-- BERANDA 2 KOLOM: kiri = Peminjaman Ruang, kanan = Mobil Dinas -->
+        <div class="beranda-2kol">
+            <div class="kolom kolom-ruang">
+                <div class="kpi-grid">
+                <div class="kpi-card dark">
+                    <div class="kpi-top">
+                        <p class="kpi-title"><span class="kpi-grup">Ruang</span> <span id="kpiAgendaLabel">Agenda Hari Ini</span></p>
+                        <button type="button" class="kpi-tgl" data-kal aria-haspopup="true" aria-expanded="false" title="Pilih tanggal"><i data-lucide="calendar-days"></i><span class="kpi-tgl-teks">Hari ini</span><i data-lucide="chevron-down"></i></button>
+                    </div>
+                    <h3 class="kpi-value" id="kpiAgenda">-</h3>
+                    <p class="kpi-trend positive"><i data-lucide="door-open"></i> <span id="kpiAgendaSub">memuat…</span></p>
                 </div>
-                <h3 class="kpi-value" id="kpiAgenda">-</h3>
-                <p class="kpi-trend positive"><i data-lucide="door-open"></i> <span id="kpiAgendaSub">memuat…</span></p>
-            </div>
-            <div class="kpi-card">
-                <p class="kpi-title"><span class="kpi-grup">Ruang</span> Menunggu Persetujuan</p>
-                <h3 class="kpi-value" id="kpiMenunggu">-</h3>
-                <p class="kpi-trend negative"><i data-lucide="clock"></i> <a href="peminjaman.html?status=menunggu">Buka daftar pengajuan</a></p>
-            </div>
-            <div class="kpi-card dark">
-                <div class="kpi-top">
-                    <p class="kpi-title"><span class="kpi-grup mobil">Mobil</span> <span id="kpiMobilJadwalLabel">Terjadwal Hari Ini</span></p>
-                    <button type="button" class="kpi-tgl" data-kal aria-haspopup="true" aria-expanded="false" title="Pilih tanggal"><i data-lucide="calendar-days"></i><span class="kpi-tgl-teks">Hari ini</span><i data-lucide="chevron-down"></i></button>
+                <div class="kpi-card">
+                    <p class="kpi-title"><span class="kpi-grup">Ruang</span> Menunggu Persetujuan</p>
+                    <h3 class="kpi-value" id="kpiMenunggu">-</h3>
+                    <p class="kpi-trend negative"><i data-lucide="clock"></i> <a href="peminjaman.html?status=menunggu">Buka daftar pengajuan</a></p>
                 </div>
-                <h3 class="kpi-value" id="kpiMobilJadwal">-</h3>
-                <p class="kpi-trend positive"><i data-lucide="car"></i> <span id="kpiMobilJadwalSub">memuat…</span></p>
+                </div>
+                <!-- RUANG HARI INI (mengikuti tanggal di kalender) -->
+                <div class="chart-card main-chart room-card" id="roomCard">
+                    <div class="chart-header">
+                        <div>
+                            <h3 id="roomTitle">Ruang Hari Ini</h3>
+                            <p class="room-caption" id="roomCaption">Klik ruang untuk melihat siapa yang memakai dan mata kuliahnya</p>
+                        </div>
+                        <div class="room-nav">
+                            <span class="room-floor-label" id="roomFloorLabel"></span>
+                            <button type="button" class="room-arrow" id="roomPrev" aria-label="Lantai sebelumnya"><i data-lucide="chevron-left"></i></button>
+                            <button type="button" class="room-arrow" id="roomNext" aria-label="Lantai berikutnya"><i data-lucide="chevron-right"></i></button>
+                            <button type="button" class="room-arrow room-all-btn" id="roomAllBtn" aria-label="Lihat semua ruangan" title="Lihat semua ruangan"><i data-lucide="maximize"></i></button>
+                        </div>
+                    </div>
+                    <div class="room-track" id="roomTrack" tabindex="0" aria-label="Daftar ruang per lantai, geser atau gunakan tombol panah"></div>
+                    <div class="room-dots" id="roomDots"></div>
+                    <div class="room-legend">
+                        <span><i></i>Tersedia</span><span><i class="dipakai"></i>Sedang dipakai</span><span><i class="dipinjam"></i>Dipinjam / Jadwal kuliah</span><span><i class="sk"></i>Pita biru: kuliah</span><span><i class="sg"></i>Pita ungu: dipinjam pihak lain</span>
+                    </div>
+                </div>
+            <div class="table-card">
+                <div class="table-header">
+                    <div>
+                        <h3 id="agendaTitle">Agenda Hari Ini</h3>
+                        <p class="room-caption" id="agendaCaption">Kuliah dan kegiatan yang sudah disetujui</p>
+                    </div>
+                </div>
+                <div class="agenda-wrap">
+                    <table class="agenda">
+                        <thead><tr><th>Waktu</th><th>Ruang</th><th>Kegiatan / Mata kuliah</th><th>Pemohon / Dosen</th><th>Jenis</th></tr></thead>
+                        <tbody id="agendaBody"><tr><td colspan="5">Memuat…</td></tr></tbody>
+                    </table>
+                </div>
+                <div class="agenda-more"><span id="agendaInfo"></span><a href="jadwal.html" id="agendaMore">Lihat jadwal lengkap</a></div>
             </div>
-            <div class="kpi-card">
-                <p class="kpi-title"><span class="kpi-grup mobil">Mobil</span> Sedang Jalan</p>
-                <h3 class="kpi-value" id="kpiMobilJalan">-</h3>
-                <p class="kpi-trend positive"><i data-lucide="navigation"></i> <span id="kpiMobilJalanSub">memuat…</span></p>
+
+            </div>
+            <div class="kolom kolom-mobil">
+                <div class="kpi-grid">
+                <div class="kpi-card dark">
+                    <div class="kpi-top">
+                        <p class="kpi-title"><span class="kpi-grup mobil">Mobil</span> <span id="kpiMobilJadwalLabel">Terjadwal Hari Ini</span></p>
+                        <button type="button" class="kpi-tgl" data-kal aria-haspopup="true" aria-expanded="false" title="Pilih tanggal"><i data-lucide="calendar-days"></i><span class="kpi-tgl-teks">Hari ini</span><i data-lucide="chevron-down"></i></button>
+                    </div>
+                    <h3 class="kpi-value" id="kpiMobilJadwal">-</h3>
+                    <p class="kpi-trend positive"><i data-lucide="car"></i> <span id="kpiMobilJadwalSub">memuat…</span></p>
+                </div>
+                <div class="kpi-card">
+                    <p class="kpi-title"><span class="kpi-grup mobil">Mobil</span> Sedang Jalan</p>
+                    <h3 class="kpi-value" id="kpiMobilJalan">-</h3>
+                    <p class="kpi-trend positive"><i data-lucide="navigation"></i> <span id="kpiMobilJalanSub">memuat…</span></p>
+                </div>
+                </div>
+                <div class="chart-card side-chart mobil-card">
+                    <div class="chart-header">
+                        <div>
+                            <h3>Posisi Mobil Dinas</h3>
+                            <p class="room-caption" id="mpInfo">Memuat posisi…</p>
+                        </div>
+                        <span class="mp-dot putus" id="mpDot" title="Status pantauan"></span>
+                    </div>
+                    <div class="mp-peta" id="mpPeta" aria-label="Peta posisi mobil dinas"></div>
+                    <div class="mp-daftar" id="mpDaftar"></div>
+                </div>
+            <section class="armada-dash khusus-admin" id="armadaDash" aria-labelledby="adTitle">
+                <div class="ad-head">
+                    <div>
+                        <h3 id="adTitle">Ringkasan Mobil Dinas</h3>
+                        <p class="room-caption">Ringkasan pemakaian armada kampus</p>
+                    </div>
+                    <a href="armada.html#ringkasan" class="ad-link">Kelola <i data-lucide="arrow-right"></i></a>
+                </div>
+                <div class="ad-kpi">
+                    <div class="ad-k"><span>Sedang jalan</span><b id="adJalan">-</b></div>
+                    <div class="ad-k"><span>Menunggu</span><b id="adMenunggu">-</b></div>
+                    <div class="ad-k"><span>Disetujui</span><b id="adSetuju">-</b></div>
+                    <div class="ad-k"><span>Ditolak</span><b id="adTolak">-</b></div>
+                </div>
+                <div class="ad-grid">
+                    <div class="ad-box">
+                        <h4>Perjalanan 14 hari terakhir</h4>
+                        <div class="ad-bars" id="adHari" role="img" aria-label="Grafik batang perjalanan per hari"></div>
+                    </div>
+                    <div class="ad-box">
+                        <h4>Per bulan (6 bulan)</h4>
+                        <div class="ad-bars" id="adBulan" role="img" aria-label="Grafik batang perjalanan per bulan"></div>
+                    </div>
+                    <div class="ad-box">
+                        <h4>Pemakaian per armada bulan ini</h4>
+                        <div class="ad-hbar" id="adArmada"></div>
+                    </div>
+                    <div class="ad-box">
+                        <h4>Pengajuan terbaru</h4>
+                        <ul class="ad-list" id="adTerbaru"><li>Memuat…</li></ul>
+                    </div>
+                </div>
+            </section>
             </div>
         </div>
 
@@ -201,92 +288,6 @@
             <button type="button" class="kal-hariini" id="calHariIni">Kembali ke hari ini</button>
         </div>
 
-        <!-- CHARTS AREA -->
-        <div class="charts-grid">
-            <!-- RUANG HARI INI (mengikuti tanggal di kalender) -->
-            <div class="chart-card main-chart room-card" id="roomCard">
-                <div class="chart-header">
-                    <div>
-                        <h3 id="roomTitle">Ruang Hari Ini</h3>
-                        <p class="room-caption" id="roomCaption">Klik ruang untuk melihat siapa yang memakai dan mata kuliahnya</p>
-                    </div>
-                    <div class="room-nav">
-                        <span class="room-floor-label" id="roomFloorLabel"></span>
-                        <button type="button" class="room-arrow" id="roomPrev" aria-label="Lantai sebelumnya"><i data-lucide="chevron-left"></i></button>
-                        <button type="button" class="room-arrow" id="roomNext" aria-label="Lantai berikutnya"><i data-lucide="chevron-right"></i></button>
-                        <button type="button" class="room-arrow room-all-btn" id="roomAllBtn" aria-label="Lihat semua ruangan" title="Lihat semua ruangan"><i data-lucide="maximize"></i></button>
-                    </div>
-                </div>
-                <div class="room-track" id="roomTrack" tabindex="0" aria-label="Daftar ruang per lantai, geser atau gunakan tombol panah"></div>
-                <div class="room-dots" id="roomDots"></div>
-                <div class="room-legend">
-                    <span><i></i>Tersedia</span><span><i class="dipakai"></i>Sedang dipakai</span><span><i class="dipinjam"></i>Dipinjam / Jadwal kuliah</span><span><i class="sk"></i>Pita biru: kuliah</span><span><i class="sg"></i>Pita ungu: dipinjam pihak lain</span>
-                </div>
-            </div>
-            <div class="chart-card side-chart mobil-card">
-                <div class="chart-header">
-                    <div>
-                        <h3>Mobil Dinas</h3>
-                        <p class="room-caption" id="mpInfo">Memuat posisi…</p>
-                    </div>
-                    <span class="mp-dot putus" id="mpDot" title="Status pantauan"></span>
-                </div>
-                <div class="mp-peta" id="mpPeta" aria-label="Peta posisi mobil dinas"></div>
-                <div class="mp-daftar" id="mpDaftar"></div>
-            </div>
-        </div>
-
-        <!-- TABLE -->
-        <div class="table-card">
-            <div class="table-header">
-                <div>
-                    <h3 id="agendaTitle">Agenda Hari Ini</h3>
-                    <p class="room-caption" id="agendaCaption">Kuliah dan kegiatan yang sudah disetujui</p>
-                </div>
-            </div>
-            <div class="agenda-wrap">
-                <table class="agenda">
-                    <thead><tr><th>Waktu</th><th>Ruang</th><th>Kegiatan / Mata kuliah</th><th>Pemohon / Dosen</th><th>Jenis</th></tr></thead>
-                    <tbody id="agendaBody"><tr><td colspan="5">Memuat…</td></tr></tbody>
-                </table>
-            </div>
-            <div class="agenda-more"><span id="agendaInfo"></span><a href="jadwal.html" id="agendaMore">Lihat jadwal lengkap</a></div>
-        </div>
-
-        <!-- MOBIL DINAS (khusus admin) -->
-        <section class="armada-dash khusus-admin" id="armadaDash" aria-labelledby="adTitle">
-            <div class="ad-head">
-                <div>
-                    <h3 id="adTitle">Mobil Dinas</h3>
-                    <p class="room-caption">Ringkasan pemakaian armada kampus</p>
-                </div>
-                <a href="armada.html#ringkasan" class="ad-link">Kelola <i data-lucide="arrow-right"></i></a>
-            </div>
-            <div class="ad-kpi">
-                <div class="ad-k"><span>Sedang jalan</span><b id="adJalan">-</b></div>
-                <div class="ad-k"><span>Menunggu</span><b id="adMenunggu">-</b></div>
-                <div class="ad-k"><span>Disetujui</span><b id="adSetuju">-</b></div>
-                <div class="ad-k"><span>Ditolak</span><b id="adTolak">-</b></div>
-            </div>
-            <div class="ad-grid">
-                <div class="ad-box">
-                    <h4>Perjalanan 14 hari terakhir</h4>
-                    <div class="ad-bars" id="adHari" role="img" aria-label="Grafik batang perjalanan per hari"></div>
-                </div>
-                <div class="ad-box">
-                    <h4>Per bulan (6 bulan)</h4>
-                    <div class="ad-bars" id="adBulan" role="img" aria-label="Grafik batang perjalanan per bulan"></div>
-                </div>
-                <div class="ad-box">
-                    <h4>Pemakaian per armada bulan ini</h4>
-                    <div class="ad-hbar" id="adArmada"></div>
-                </div>
-                <div class="ad-box">
-                    <h4>Pengajuan terbaru</h4>
-                    <ul class="ad-list" id="adTerbaru"><li>Memuat…</li></ul>
-                </div>
-            </div>
-        </section>
     </main>
 
 
