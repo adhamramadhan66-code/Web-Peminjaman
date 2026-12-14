@@ -42,3 +42,8 @@
 .akun-btn-google .g-logo { flex: none; }
 .google-resmi { display: flex; justify-content: center; min-height: 44px; }
 .google-resmi[hidden] { display: none; }
+
+.konfirm .modal-akun-isi { max-width: 420px; }
+.konfirm-orang { display: flex; flex-direction: column; gap: .1rem; background: var(--surface-2); border-radius: .75rem; padding: .7rem .9rem; margin-bottom: .9rem; }
+.konfirm-orang span { font-size: .82rem; color: var(--text-muted); overflow-wrap: anywhere; }
+.konfirm-poin { margin: 0 0 .4rem; padding-left: 1.1rem; font-size: .88rem; display: flex; flex-direction: column; gap: .35rem; }

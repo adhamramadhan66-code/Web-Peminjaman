@@ -102,12 +102,45 @@
         finally { btn.disabled = false; }
     }
 
+    // Dialog konfirmasi di dalam halaman (menggantikan confirm() bawaan peramban yang mudah terblokir/terlewat)
+    function tanya({ judul, nama, email, poin, ya, bahaya }) {
+        return new Promise((selesai) => {
+            const m = el('div', 'modal-akun konfirm'); m.setAttribute('role', 'alertdialog'); m.setAttribute('aria-modal', 'true');
+            const isi = el('div', 'modal-akun-isi');
+            isi.appendChild(el('h3', null, judul));
+            const orang = el('div', 'konfirm-orang'); orang.appendChild(el('strong', null, nama)); orang.appendChild(el('span', null, email)); isi.appendChild(orang);
+            const ul = el('ul', 'konfirm-poin'); poin.forEach((t) => ul.appendChild(el('li', null, t))); isi.appendChild(ul);
+            const aksi = el('div', 'akun-aksi');
+            const bt = el('button', 'btn', 'Batal'); bt.type = 'button';
+            const by = el('button', 'btn ' + (bahaya ? 'danger' : 'primary'), ya); by.type = 'button';
+            aksi.appendChild(bt); aksi.appendChild(by); isi.appendChild(aksi); m.appendChild(isi); document.body.appendChild(m);
+            const tutupIni = (hasil) => { document.removeEventListener('keydown', tombol); m.remove(); selesai(hasil); };
+            const tombol = (e) => { if (e.key === 'Escape') tutupIni(false); };
+            document.addEventListener('keydown', tombol);
+            m.addEventListener('mousedown', (e) => { if (e.target === m) tutupIni(false); });
+            bt.addEventListener('click', () => tutupIni(false));
+            by.addEventListener('click', () => tutupIni(true));
+            setTimeout(() => bt.focus(), 30);
+        });
+    }
     async function jadikanUtama(a) {
-        if (!confirm('Jadikan ' + a.nama + ' (' + a.email + ') sebagai ADMIN UTAMA?\nAkunnya otomatis menjadi admin. Anda tetap admin biasa, tetapi tidak lagi bisa menambah/mengubah/menghapus admin lain.')) return;
+        const ok = await tanya({
+            judul: 'Jadikan admin utama?', nama: a.nama, email: a.email, ya: 'Ya, jadikan admin utama',
+            poin: [
+                'Akun ini otomatis menjadi admin dan satu-satunya admin utama.',
+                'Anda tetap admin, tetapi tidak lagi bisa menambah, mengubah, atau menghapus admin lain.',
+                'Hanya admin utama baru yang bisa menyerahkan peran ini kembali. Pastikan akun ini bisa dipakai masuk.'
+            ]
+        });
+        if (!ok) return;
         try { await api(API, { aksi: 'jadikan_utama', id: a.id }); toast(a.nama + ' sekarang admin utama.'); await muat(); } catch (err) { toast(err.message, true); }
     }
     async function hapus(a) {
-        if (!confirm('Hapus akun ' + a.nama + ' (' + a.email + ')? Data peminjaman miliknya tetap tersimpan.')) return;
+        const ok = await tanya({
+            judul: 'Hapus akun?', nama: a.nama, email: a.email, ya: 'Ya, hapus', bahaya: true,
+            poin: ['Akun tidak bisa dipakai masuk lagi.', 'Data peminjaman milik akun ini tetap tersimpan.']
+        });
+        if (!ok) return;
         try { await api(API, { aksi: 'hapus', id: a.id }); toast('Akun dihapus.'); await muat(); } catch (err) { toast(err.message, true); }
     }
 
