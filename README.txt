@@ -1,12 +1,10 @@
 WEB PEMINJAMAN - TSU (LOGIN + DASHBOARD + JADWAL + PEMINJAMAN RUANG)
 ================================================================
 
-AKUN DEMO (dibuat otomatis saat pertama kali dibuka)
-Admin       : admin@tsu.ac.id      / tsu12345
-Pengguna    : mahasiswa@tsu.ac.id  / tsu12345
-Akun pengguna baru bisa dibuat sendiri lewat tombol "Daftar" di halaman login (peran: pengguna).
-Menjadikan seseorang admin: di phpMyAdmin buka database "kampusly" > tabel "pengguna", ubah kolom
-"peran" dari pengguna menjadi admin. Ganti kata sandi demo sebelum dipakai sungguhan.
+LOGIN
+Pengguna masuk lewat tombol "Masuk dengan Google" (lihat api/config_google.contoh.php untuk mengaktifkannya).
+Tidak ada akun contoh/demo bawaan. Admin lain dapat dijadikan admin dari menu Kelola Akun; untuk admin pertama,
+di phpMyAdmin buka database "kampusly" > tabel "pengguna", ubah kolom "peran" dari pengguna menjadi admin.
 
 CARA MENJALANKAN DENGAN LARAGON
 1. Taruh proyek di  C:\laragon\www\Web-Peminjaman  (pakai tanda hubung, JANGAN pakai spasi: nama folder
@@ -15,7 +13,7 @@ CARA MENJALANKAN DENGAN LARAGON
 2. Buka Laragon -> klik "Start All" (Apache + MySQL harus hijau).
 3. Buka  http://localhost/Web-Peminjaman/  (atau http://web-peminjaman.test/ bila auto virtual host aktif;
    untuk login Google pakai http://localhost/... atau https).
-4. Login dengan akun demo. Database "kampusly" + semua tabel dibuat OTOMATIS pada
+4. Login dengan Google. Database "kampusly" + semua tabel dibuat OTOMATIS pada
    akses pertama dan langsung terisi dari data/seed.json (hasil impor file Excel
    DAFTAR PEMAKAIAN RUANG KEGIATAN TSU). Tidak perlu import SQL manual.
 Dengan XAMPP: jalankan Apache + MySQL, taruh folder proyek di htdocs, buka http://localhost/<nama-folder>/.
@@ -125,13 +123,13 @@ CATATAN KEAMANAN
   (setujui/tolak/hapus, ubah denah, langsung menyetujui) ditolak server untuk akun pengguna.
 - Pengguna hanya bisa membaca percakapannya sendiri; percakapan akun lain tidak bisa dibuka lewat API.
 - Belum ada: lupa/ubah kata sandi, verifikasi email, pembatasan domain email saat daftar, HTTPS.
-  Pasang HTTPS dan ganti kata sandi demo sebelum dipublikasikan ke internet.
+  Pasang HTTPS sebelum dipublikasikan ke internet.
 - Akun pengguna biasa saat ini masih bisa melihat seluruh daftar pengajuan (sama seperti sebelumnya).
 - Database lama otomatis ditambah tabel "pengguna", tabel "pesan", dan kolom "pengguna_id" pada
   "peminjaman" saat web dibuka pertama kali; data yang sudah ada tidak berubah.
 
 == Mobil dinas (armada) ==
-- Admin: menu "Mobil Dinas" (armada.html). Pemohon: masuk-armada.html -> pemohon.html. Akun demo pemohon: pemohon@tsu.ac.id / tsu12345.
+- Admin: menu "Mobil Dinas" (armada.html). Pemohon: masuk-armada.html -> pemohon.html.
 - Peta memakai OpenStreetMap (Leaflet) + pencarian alamat Nominatim: gratis, tanpa API key, perlu koneksi internet.
 - Halaman Mobil Dinas punya tab: Ringkasan (pantau + 4 armada), Lokasi, Data pemakaian (rekap + daftar + ekspor/impor), dan Pesan.
 - Tab Lokasi: atur titik kampus (nama, titik, radius "sudah tiba") dan lokasi tujuan bernama (mis. "Kampus TSU"). Klik peta / cari alamat / "Lokasi saya", beri nama, simpan. Pemohon memilih lokasi itu lewat tombol cepat dan lencana di peta. Nama di peta memakai nama dari admin, bukan label bawaan OpenStreetMap.
