@@ -1,0 +1,32 @@
+PANDUAN HOSTING - WEB PEMINJAMAN (untuk pengelola server)
+=========================================================
+Aplikasi: PHP + MySQL (tanpa framework). Repo: github.com/adhamramadhan66-code/Web-Peminjaman
+
+KEBUTUHAN SERVER
+- PHP 8.x dengan ekstensi pdo_mysql, mbstring, curl (atau allow_url_fopen), dan session.
+- MySQL/MariaDB (user yang boleh membuat tabel; bila tidak boleh membuat database, buat database kosong lebih dulu).
+- HTTPS wajib: login Google dan pelacakan GPS mobil dinas hanya berjalan di HTTPS.
+- Server keluar-masuk internet ke oauth2.googleapis.com (verifikasi login Google) dan tile.openstreetmap.org (peta di browser).
+
+LANGKAH
+1. Unggah semua berkas proyek ke folder web.
+2. Salin api/config_db.contoh.php menjadi api/config_db.php, lalu isi:
+   MYSQL_HOST, MYSQL_NAME, MYSQL_USER, MYSQL_PASS, dan ADMIN_AWAL_EMAIL (email kampus admin pertama).
+   Berkas ini TIDAK ada di GitHub dan jangan di-commit.
+3. Salin api/config_google.contoh.php menjadi api/config_google.php, lalu isi GOOGLE_CLIENT_ID.
+   Di Google Cloud Console tambahkan alamat web (https://...) ke "Authorized JavaScript origins".
+4. Buka web sekali di browser. Semua tabel dibuat otomatis dan data awal diisi dari data/seed.json.
+5. Login dengan akun Google kampus milik ADMIN_AWAL_EMAIL: akun itu otomatis menjadi admin utama.
+   Admin lain ditambah dari menu Kelola Akun.
+
+KEAMANAN (mohon dicek)
+- Folder data/ dan berkas README.txt / PANDUAN_HOSTING.txt tidak boleh bisa diunduh lewat browser.
+  Apache: .htaccess di akar proyek sudah mengaturnya. Nginx/IIS: blokir di konfigurasi server.
+  Uji: buka https://ALAMAT/data/seed.json dan https://ALAMAT/README.txt -> harus 403/404.
+- api/config_db.php dan api/config_google.php berisi rahasia; jangan diberi izin baca publik.
+- Tidak ada akun contoh/password bawaan. Pendaftaran email+sandi dimatikan; akun baru hanya lewat Google kampus.
+- Detail galat teknis tidak dikirim ke browser; lihat error log server bila ada masalah.
+
+PEMBARUAN
+- Timpa berkas proyek dengan versi terbaru KECUALI api/config_db.php dan api/config_google.php.
+- Perubahan tabel dibuat otomatis oleh api/db.php; data lama tetap. Cadangkan database sebelum pembaruan besar.
