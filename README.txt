@@ -3,7 +3,8 @@ WEB PEMINJAMAN - TSU (LOGIN + DASHBOARD + JADWAL + PEMINJAMAN RUANG)
 
 LOGIN
 Pengguna masuk lewat tombol "Masuk dengan Google" (lihat api/config_google.contoh.php untuk mengaktifkannya).
-Tidak ada akun contoh/demo bawaan. Admin lain dapat dijadikan admin dari menu Kelola Akun; untuk admin pertama,
+Catatan: saat database baru pertama kali dibuat, api/db.php masih membuat 3 akun contoh. HAPUS akun itu dari tabel
+"pengguna" sebelum web dipublikasikan. Admin lain dapat dijadikan admin dari menu Kelola Akun; untuk admin pertama,
 di phpMyAdmin buka database "kampusly" > tabel "pengguna", ubah kolom "peran" dari pengguna menjadi admin.
 
 CARA MENJALANKAN DENGAN LARAGON
