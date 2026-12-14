@@ -1,7 +1,8 @@
 <?php
 /**
  * Kelola akun - khusus admin. Admin biasa boleh menambah admin baru dan mengelola akun pengguna;
- * mengubah/menghapus akun ADMIN lain hanya boleh admin utama, dan admin utama tidak bisa diturunkan/dihapus.
+ * admin biasa juga boleh menghapus admin lain; mengubah akun admin lain (nama/peran/sandi) hanya admin utama,
+ * dan admin utama tidak bisa diturunkan atau dihapus.
  *   GET  api/akun.php                                        -> { akun: [...], google: {client_id, domain} }
  *   POST api/akun.php {aksi: tambah, nama, email, peran: admin|pengguna|pemohon, sandi}      (akun dengan kata sandi)
  *   POST api/akun.php {aksi: tambah_google, email, nama?, peran?}                            (akun kampus yang masuk lewat Google; email @tsu.ac.id)
@@ -114,7 +115,6 @@ try {
             $s = $pdo->prepare('SELECT peran FROM pengguna WHERE id = ?'); $s->execute([$id]);
             $peran = $s->fetchColumn();
             if ($peran === false) kirim_json(['error' => 'Akun tidak ditemukan.'], 404);
-            if ($peran === 'admin' && !$saya_utama) kirim_json(['error' => 'Hanya admin utama yang dapat menghapus admin.'], 403);
             $pdo->prepare('DELETE FROM pengguna WHERE id = ?')->execute([$id]);
             kirim_json(['ok' => true]);
 
