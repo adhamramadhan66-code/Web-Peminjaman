@@ -70,6 +70,25 @@ function pesan_penolakan_otomatis(PDO $pdo, array $admin, array $b, string $stat
     return true;
 }
 
+/** Pesan otomatis ke pemohon (akun pengguna) saat pengajuannya disetujui admin. */
+function pesan_persetujuan_otomatis(PDO $pdo, array $admin, array $b): bool
+{
+    $uid = (int) ($b['pengguna_id'] ?? 0);
+    if ($uid <= 0) return false;
+    $s = $pdo->prepare("SELECT 1 FROM pengguna WHERE id = ? AND peran = 'pengguna'");
+    $s->execute([$uid]);
+    if (!$s->fetchColumn()) return false;
+    $baris = [
+        'Pengajuan peminjaman disetujui',
+        'Ruang: ' . nama_ruang_lengkap($pdo, (int) $b['elemen_id']),
+        'Tanggal: ' . tanggal_indonesia($b['tanggal']),
+        'Jam: ' . $b['mulai'] . '–' . $b['selesai'],
+        'Keperluan: ' . $b['keperluan'],
+    ];
+    pesan_simpan($pdo, $uid, 'admin', (int) $admin['id'], implode("\n", $baris), 'otomatis', (int) $b['id']);
+    return true;
+}
+
 /**
  * Pesan otomatis ke admin saat akun pengguna berhasil mengirim pengajuan peminjaman.
  * Baris pertama = judul, baris berikutnya berpola "Label: nilai" (dirender sebagai kartu di halaman Pesan).

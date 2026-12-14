@@ -254,7 +254,12 @@ try {
             $bentrok = cari_bentrok($pdo, (int) $r['elemen_id'], $r['tanggal'], $r['mulai'], $r['selesai'], (int) $r['id']);
             if ($bentrok) keluar(['error' => 'Tidak bisa disetujui. ' . $bentrok], 409);
             $pdo->prepare("UPDATE peminjaman SET status = 'disetujui', catatan = '' WHERE id = ?")->execute([(int) $r['id']]);
-            keluar(['ok' => true]);
+            // Beri tahu pemohon lewat Pesan (hanya saat baru berubah menjadi disetujui). Kegagalan pesan tidak membatalkan persetujuan.
+            $terkirim = false;
+            if ($r['status'] !== 'disetujui') {
+                try { $terkirim = pesan_persetujuan_otomatis($pdo, $saya, $r); } catch (Throwable $e) { $terkirim = false; }
+            }
+            keluar(['ok' => true, 'pesan_terkirim' => $terkirim]);
 
         case 'tolak':
             $r = ambil_baris($pdo, (int) ($in['id'] ?? 0));
