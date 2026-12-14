@@ -27,6 +27,7 @@ function sesi_buka(bool $tulis = false): void
         session_set_cookie_params([
             'lifetime' => 0,          // hilang saat browser ditutup
             'path'     => '/',
+            'secure'   => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',   // hanya lewat HTTPS bila web diakses dengan HTTPS
             'httponly' => true,       // tidak bisa dibaca JavaScript
             'samesite' => 'Lax',      // tidak ikut terkirim dari situs lain (anti-CSRF dasar)
         ]);

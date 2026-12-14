@@ -134,5 +134,5 @@ try {
     }
 } catch (Throwable $e) {
     if (isset($pdo) && $pdo instanceof PDO && $pdo->inTransaction()) $pdo->rollBack();
-    keluar(['error' => 'Kesalahan server: ' . $e->getMessage()], 500);
+    keluar(['error' => galat_aman($e)], 500);
 }

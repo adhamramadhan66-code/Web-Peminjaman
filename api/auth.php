@@ -67,6 +67,8 @@ try {
             kirim_json(['ok' => true, 'pengguna' => data_pengguna($r)]);
 
         case 'daftar':
+            // Pendaftaran email+sandi tidak memverifikasi kepemilikan email, jadi dimatikan; akun baru lewat Google kampus.
+            if (!(defined('IZINKAN_DAFTAR_SANDI') && IZINKAN_DAFTAR_SANDI)) kirim_json(['error' => 'Pendaftaran dengan kata sandi dinonaktifkan. Gunakan tombol Masuk dengan Google (akun kampus).'], 403);
             $nama = teks_rapi($in['nama'] ?? '', 80);
             $email = mb_strtolower(trim((string) ($in['email'] ?? '')));
             $sandi = (string) ($in['sandi'] ?? '');
@@ -112,6 +114,8 @@ try {
                 if (!preg_match('/^(\+62|62|0)8[0-9]{7,12}$|^\+?[0-9]{9,15}$/', $tel)) kirim_json(['error' => 'Nomor telepon/WhatsApp tidak valid (contoh 081234567890).', 'perlu_daftar' => true], 422);
                 if (mb_strlen($unit) < 2) kirim_json(['error' => 'Isi fakultas / program studi / unit kerja.', 'perlu_daftar' => true], 422);
                 $peranBaru = ($d['mode'] ?? '') === 'ruang' ? 'pengguna' : 'pemohon';
+                // admin pertama: email di ADMIN_AWAL_EMAIL (api/config_db.php) saat belum ada admin sama sekali
+                if (ADMIN_AWAL_EMAIL !== '' && $hasil['email'] === mb_strtolower(ADMIN_AWAL_EMAIL) && (int) $pdo->query("SELECT COUNT(*) FROM pengguna WHERE peran = 'admin'")->fetchColumn() === 0) $peranBaru = 'admin';
                 $pdo->prepare('INSERT INTO pengguna (nama, email, sandi, peran, google, telepon, unit, dibuat) VALUES (?, ?, ?, ?, 1, ?, ?, ?)')
                     ->execute([$nama, $hasil['email'], password_hash(bin2hex(random_bytes(16)), PASSWORD_DEFAULT), $peranBaru, $tel, $unit, date('Y-m-d H:i:s')]);
                 $r = ['id' => (int) $pdo->lastInsertId(), 'nama' => $nama, 'email' => $hasil['email'], 'peran' => $peranBaru];
@@ -139,5 +143,5 @@ try {
             kirim_json(['error' => 'Aksi tidak dikenal.'], 400);
     }
 } catch (Throwable $e) {
-    kirim_json(['error' => $e->getMessage()], 500);
+    kirim_json(['error' => galat_aman($e)], 500);
 }

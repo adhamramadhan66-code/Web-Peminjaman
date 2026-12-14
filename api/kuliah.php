@@ -97,5 +97,5 @@ try {
             keluar(['error' => 'Aksi tidak dikenal.'], 400);
     }
 } catch (Throwable $e) {
-    keluar(['error' => $e->getMessage()], 500);
+    keluar(['error' => galat_aman($e)], 500);
 }

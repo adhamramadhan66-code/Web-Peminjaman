@@ -9,13 +9,31 @@
  */
 date_default_timezone_set('Asia/Jakarta');
 
-const DB_DRIVER = 'mysql';          // 'mysql' (Laragon) atau 'sqlite'
+// Pengaturan khusus server (mis. hosting kampus) ditaruh di api/config_db.php. Berkas itu TIDAK ikut ke GitHub.
+// Salin dari api/config_db.contoh.php lalu isi. Tanpa berkas itu, dipakai bawaan Laragon di bawah.
+if (is_file(__DIR__ . '/config_db.php')) require_once __DIR__ . '/config_db.php';
+defined('DB_DRIVER')  || define('DB_DRIVER', 'mysql');        // 'mysql' (Laragon/hosting) atau 'sqlite'
+defined('MYSQL_HOST') || define('MYSQL_HOST', '127.0.0.1');
+defined('MYSQL_PORT') || define('MYSQL_PORT', 3306);
+defined('MYSQL_NAME') || define('MYSQL_NAME', 'kampusly');
+defined('MYSQL_USER') || define('MYSQL_USER', 'root');
+defined('MYSQL_PASS') || define('MYSQL_PASS', '');
+defined('BUAT_AKUN_CONTOH') || define('BUAT_AKUN_CONTOH', false);   // true hanya untuk uji lokal (3 akun contoh)
+defined('ADMIN_AWAL_EMAIL') || define('ADMIN_AWAL_EMAIL', '');      // email yang otomatis jadi admin saat login Google pertama bila belum ada admin
 
-const MYSQL_HOST = '127.0.0.1';
-const MYSQL_PORT = 3306;
-const MYSQL_NAME = 'kampusly';
-const MYSQL_USER = 'root';
-const MYSQL_PASS = '';
+/** Pesan galat yang aman dikirim ke browser: detail teknis (SQL, host, user) hanya masuk log server. */
+function galat_aman(Throwable $e): string
+{
+    error_log('[Web Peminjaman] ' . get_class($e) . ': ' . $e->getMessage());
+    if ($e instanceof PDOException || $e instanceof Error) return 'Terjadi kesalahan pada server. Coba lagi sebentar lagi atau hubungi admin.';
+    return $e->getMessage();
+}
+
+// Header pengaman untuk semua jawaban API.
+if (!headers_sent()) {
+    header('X-Content-Type-Options: nosniff');
+    header('Referrer-Policy: same-origin');
+}
 
 function db(): PDO
 {
@@ -32,8 +50,8 @@ function db(): PDO
             $dsn = 'mysql:host=' . MYSQL_HOST . ';port=' . MYSQL_PORT . ';charset=utf8mb4';
             $pdo = new PDO($dsn, MYSQL_USER, MYSQL_PASS, $opts);
         } catch (PDOException $e) {
-            throw new RuntimeException('Tidak dapat terhubung ke MySQL. Pastikan MySQL di Laragon sudah di-Start, '
-                . 'lalu cek user/password di api/db.php. (' . $e->getMessage() . ')');
+            error_log('[Web Peminjaman] Koneksi MySQL gagal: ' . $e->getMessage());
+            throw new RuntimeException('Tidak dapat terhubung ke database. Pastikan MySQL menyala dan user/password di api/config_db.php (atau api/db.php) benar.');
         }
         $pdo->exec('CREATE DATABASE IF NOT EXISTS `' . MYSQL_NAME . '` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci');
         $pdo->exec('USE `' . MYSQL_NAME . '`');
@@ -340,6 +358,7 @@ function seed_awal(PDO $pdo): void
  */
 function seed_akun(PDO $pdo): void
 {
+    if (!BUAT_AKUN_CONTOH) return;   // server sungguhan: tidak ada akun bawaan
     if ((int) $pdo->query('SELECT COUNT(*) FROM pengguna')->fetchColumn() > 0) return;
     $abaikan = DB_DRIVER === 'mysql' ? 'INSERT IGNORE' : 'INSERT OR IGNORE';
     $s = $pdo->prepare("$abaikan INTO pengguna (nama, email, sandi, peran, dibuat) VALUES (?, ?, ?, ?, ?)");

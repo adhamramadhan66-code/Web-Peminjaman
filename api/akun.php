@@ -139,5 +139,5 @@ try {
             kirim_json(['error' => 'Aksi tidak dikenal.'], 400);
     }
 } catch (Throwable $e) {
-    kirim_json(['error' => $e->getMessage()], 500);
+    kirim_json(['error' => galat_aman($e)], 500);
 }

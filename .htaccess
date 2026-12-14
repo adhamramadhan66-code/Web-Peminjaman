@@ -1,0 +1,15 @@
+# Pengaman dasar untuk hosting Apache. Jika setelah diunggah web menampilkan "500 Internal Server Error",
+# hapus berkas ini lalu minta pengelola hosting memasang pengaturan yang sama di server.
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Referrer-Policy "same-origin"
+    Header always set Permissions-Policy "geolocation=(self), camera=(self), microphone=()"
+</IfModule>
+
+# Berkas yang tidak boleh diunduh lewat browser (README, skrip, dump database, pengaturan server).
+<IfModule mod_authz_core.c>
+    <FilesMatch "(^\.|\.(bat|txt|md|sqlite|db|sql|log|bak)$|^config_.*\.php$)">
+        Require all denied
+    </FilesMatch>
+</IfModule>

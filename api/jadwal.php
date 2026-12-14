@@ -120,5 +120,5 @@ try {
     }
     keluar(['tanggal' => $tanggal, 'hari' => $hari, 'lantai' => $hasil]);
 } catch (Throwable $e) {
-    keluar(['error' => $e->getMessage()], 500);
+    keluar(['error' => galat_aman($e)], 500);
 }

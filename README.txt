@@ -2,10 +2,21 @@ WEB PEMINJAMAN - TSU (LOGIN + DASHBOARD + JADWAL + PEMINJAMAN RUANG)
 ================================================================
 
 LOGIN
-Pengguna masuk lewat tombol "Masuk dengan Google" (lihat api/config_google.contoh.php untuk mengaktifkannya).
-Catatan: saat database baru pertama kali dibuat, api/db.php masih membuat 3 akun contoh. HAPUS akun itu dari tabel
-"pengguna" sebelum web dipublikasikan. Admin lain dapat dijadikan admin dari menu Kelola Akun; untuk admin pertama,
-di phpMyAdmin buka database "kampusly" > tabel "pengguna", ubah kolom "peran" dari pengguna menjadi admin.
+Pengguna masuk lewat tombol "Masuk dengan Google" (akun kampus @tsu.ac.id). Cara mengaktifkan: api/config_google.contoh.php.
+Pendaftaran email+kata sandi dinonaktifkan (kepemilikan email tidak diverifikasi). Tidak ada akun contoh di server.
+Admin pertama: isi ADMIN_AWAL_EMAIL di api/config_db.php (lihat api/config_db.contoh.php); saat email itu login Google
+pertama kali dan belum ada admin, ia otomatis menjadi admin utama. Alternatif: phpMyAdmin > database "kampusly" >
+tabel "pengguna" > kolom "peran" = admin. Admin lain ditambah dari menu Kelola Akun.
+Uji lokal dengan 3 akun contoh: tulis define('BUAT_AKUN_CONTOH', true); di api/config_db.php (JANGAN di server sungguhan).
+
+HOSTING (server kampus)
+1. Unggah semua berkas. Salin api/config_db.contoh.php -> api/config_db.php (data database) dan
+   api/config_google.contoh.php -> api/config_google.php (Client ID Google). Kedua berkas itu tidak ikut ke GitHub.
+2. Wajib HTTPS (login Google dan GPS mobil dinas hanya jalan di HTTPS). Tambahkan alamat web ke
+   "Authorized JavaScript origins" di Google Cloud Console.
+3. Pastikan folder data/ dan berkas README.txt/.sqlite tidak bisa diunduh (.htaccess sudah mengaturnya untuk Apache;
+   untuk Nginx/IIS minta pengelola hosting memblokirnya).
+4. Log galat server ada di error log hosting (pesan teknis tidak lagi dikirim ke browser).
 
 CARA MENJALANKAN DENGAN LARAGON
 1. Taruh proyek di  C:\laragon\www\Web-Peminjaman  (pakai tanda hubung, JANGAN pakai spasi: nama folder
