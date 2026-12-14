@@ -51,7 +51,7 @@
         const ubah = mode === 'ubah';
         $('aNama').value = a ? a.nama : ''; $('aEmail').value = a ? a.email : ''; $('aEmail').disabled = ubah;
         $('aPeran').value = a ? a.peran : 'pengguna';
-        $('aPeran').querySelector('option[value="admin"]').hidden = !state.sayaUtama; $('aPeran').disabled = !!(a && a.utama); $('aSandi').value = '';
+        $('aPeran').disabled = !!(a && a.utama); $('aSandi').value = '';
         $('aSandiLabel').textContent = ubah ? 'Kata sandi baru (kosongkan bila tidak diganti)' : 'Kata sandi';
         aturMode();
         $('aGalat').textContent = ''; $('akunModal').hidden = false; setTimeout(() => $('aNama').focus(), 30);

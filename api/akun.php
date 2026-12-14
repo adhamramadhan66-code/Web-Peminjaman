@@ -1,6 +1,7 @@
 <?php
 /**
- * Kelola akun - khusus admin.
+ * Kelola akun - khusus admin. Admin biasa boleh menambah admin baru dan mengelola akun pengguna;
+ * mengubah/menghapus akun ADMIN lain hanya boleh admin utama, dan admin utama tidak bisa diturunkan/dihapus.
  *   GET  api/akun.php                                        -> { akun: [...], google: {client_id, domain} }
  *   POST api/akun.php {aksi: tambah, nama, email, peran: admin|pengguna|pemohon, sandi}      (akun dengan kata sandi)
  *   POST api/akun.php {aksi: tambah_google, email, nama?, peran?}                            (akun kampus yang masuk lewat Google; email @tsu.ac.id)
@@ -63,7 +64,6 @@ try {
             if (!filter_var($email, FILTER_VALIDATE_EMAIL) || mb_strlen($email) > 120) kirim_json(['error' => 'Alamat email tidak valid.'], 422);
             $peran = peran_dari_pilihan($peran, $email);
             if (!in_array($peran, PERAN_AKUN, true)) kirim_json(['error' => 'Peran tidak dikenal.'], 422);
-            if ($peran === 'admin' && !$saya_utama) kirim_json(['error' => 'Hanya admin utama yang dapat menambah admin.'], 403);
             if (mb_strlen($sandi) < 8 || strlen($sandi) > 72) kirim_json(['error' => 'Kata sandi 8 sampai 72 karakter.'], 422);
             if ($ada($email)) kirim_json(['error' => 'Email ini sudah terdaftar.'], 409);
             kirim_json(['ok' => true, 'id' => $tambah($nama, $email, $peran, $sandi, 0)]);
@@ -71,7 +71,6 @@ try {
         case 'tambah_google':
             $email = mb_strtolower(trim((string) ($in['email'] ?? '')));
             $peran = peran_dari_pilihan((string) ($in['peran'] ?? 'user'), $email);
-            if ($peran === 'admin' && !$saya_utama) kirim_json(['error' => 'Hanya admin utama yang dapat menambah admin.'], 403);
             if (!email_kampus($email)) kirim_json(['error' => 'Email harus berakhiran @' . DOMAIN_KAMPUS . ' (contoh 24100001.adham@' . DOMAIN_KAMPUS . ').'], 422);
             if (!in_array($peran, PERAN_AKUN, true)) kirim_json(['error' => 'Peran tidak dikenal.'], 422);
             $nama = rapi((string) ($in['nama'] ?? ''), 80);
@@ -83,7 +82,6 @@ try {
             $h = google_verifikasi((string) ($in['credential'] ?? ''), google_client_id($pdo));
             if (is_string($h)) kirim_json(['error' => $h], 422);
             $peran = peran_dari_pilihan((string) ($in['peran'] ?? 'user'), $h['email']);
-            if ($peran === 'admin' && !$saya_utama) kirim_json(['error' => 'Hanya admin utama yang dapat menambah admin.'], 403);
             if ($ada($h['email'])) kirim_json(['error' => $h['email'] . ' sudah terdaftar.'], 409);
             kirim_json(['ok' => true, 'id' => $tambah($h['nama'], $h['email'], $peran, bin2hex(random_bytes(16)), 1), 'email' => $h['email']]);
 
@@ -96,8 +94,7 @@ try {
             $peran = array_key_exists('peran', $in) ? peran_dari_pilihan((string) $in['peran'], $r['email']) : $r['peran'];
             if (mb_strlen($nama) < 2) kirim_json(['error' => 'Nama lengkap minimal 2 karakter.'], 422);
             if (!in_array($peran, PERAN_AKUN, true)) kirim_json(['error' => 'Peran tidak dikenal.'], 422);
-            if (($r['peran'] === 'admin' || $peran === 'admin') && !$saya_utama && $id !== $admin['id']) kirim_json(['error' => 'Hanya admin utama yang dapat mengubah admin.'], 403);
-            if ($peran === 'admin' && $r['peran'] !== 'admin' && !$saya_utama) kirim_json(['error' => 'Hanya admin utama yang dapat menambah admin.'], 403);
+            if ($r['peran'] === 'admin' && !$saya_utama && $id !== $admin['id']) kirim_json(['error' => 'Hanya admin utama yang dapat mengubah admin.'], 403);
             if ($r['peran'] === 'admin' && $peran !== 'admin') {
                 if ($id === $utamaId) kirim_json(['error' => 'Admin utama tidak dapat diturunkan perannya.'], 422);
                 if ($id === $admin['id']) kirim_json(['error' => 'Anda tidak dapat menurunkan peran akun Anda sendiri.'], 422);
