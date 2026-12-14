@@ -65,6 +65,7 @@ try {
             if (!filter_var($email, FILTER_VALIDATE_EMAIL) || mb_strlen($email) > 120) kirim_json(['error' => 'Alamat email tidak valid.'], 422);
             $peran = peran_dari_pilihan($peran, $email);
             if (!in_array($peran, PERAN_AKUN, true)) kirim_json(['error' => 'Peran tidak dikenal.'], 422);
+            if ($peran === 'admin' && !$saya_utama) kirim_json(['error' => 'Hanya admin utama yang dapat menambah admin.'], 403);
             if (mb_strlen($sandi) < 8 || strlen($sandi) > 72) kirim_json(['error' => 'Kata sandi 8 sampai 72 karakter.'], 422);
             if ($ada($email)) kirim_json(['error' => 'Email ini sudah terdaftar.'], 409);
             kirim_json(['ok' => true, 'id' => $tambah($nama, $email, $peran, $sandi, 0)]);
@@ -96,6 +97,7 @@ try {
             if (mb_strlen($nama) < 2) kirim_json(['error' => 'Nama lengkap minimal 2 karakter.'], 422);
             if (!in_array($peran, PERAN_AKUN, true)) kirim_json(['error' => 'Peran tidak dikenal.'], 422);
             if ($r['peran'] === 'admin' && !$saya_utama && $id !== $admin['id']) kirim_json(['error' => 'Hanya admin utama yang dapat mengubah admin.'], 403);
+            if ($r['peran'] !== 'admin' && $peran === 'admin' && !$saya_utama) kirim_json(['error' => 'Hanya admin utama yang dapat menjadikan akun sebagai admin.'], 403);
             if ($r['peran'] === 'admin' && $peran !== 'admin') {
                 if ($id === $utamaId) kirim_json(['error' => 'Admin utama tidak dapat diturunkan perannya.'], 422);
                 if ($id === $admin['id']) kirim_json(['error' => 'Anda tidak dapat menurunkan peran akun Anda sendiri.'], 422);
@@ -115,6 +117,7 @@ try {
             $s = $pdo->prepare('SELECT peran FROM pengguna WHERE id = ?'); $s->execute([$id]);
             $peran = $s->fetchColumn();
             if ($peran === false) kirim_json(['error' => 'Akun tidak ditemukan.'], 404);
+            if ($peran === 'admin' && !$saya_utama) kirim_json(['error' => 'Hanya admin utama yang dapat menghapus admin.'], 403);
             $pdo->prepare('DELETE FROM pengguna WHERE id = ?')->execute([$id]);
             kirim_json(['ok' => true]);
 
