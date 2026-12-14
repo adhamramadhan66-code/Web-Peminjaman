@@ -18,12 +18,12 @@ echo  Install PHP atau XAMPP, lalu jalankan file ini lagi.
 echo ============================================================
 where py >nul 2>&1
 if not errorlevel 1 (
-  start "Kampusly Local Server" /min cmd /k "cd /d ""%~dp0"" && py -m http.server %PORT% --bind 127.0.0.1"
+  start "Web Peminjaman Local Server" /min cmd /k "cd /d ""%~dp0"" && py -m http.server %PORT% --bind 127.0.0.1"
   goto openbrowser
 )
 where python >nul 2>&1
 if not errorlevel 1 (
-  start "Kampusly Local Server" /min cmd /k "cd /d ""%~dp0"" && python -m http.server %PORT% --bind 127.0.0.1"
+  start "Web Peminjaman Local Server" /min cmd /k "cd /d ""%~dp0"" && python -m http.server %PORT% --bind 127.0.0.1"
   goto openbrowser
 )
 echo Python juga belum ditemukan.
@@ -31,7 +31,7 @@ pause
 exit /b 1
 
 :runphp
-start "Kampusly PHP Server" /min cmd /k "cd /d ""%~dp0"" && ""%PHPEXE%"" -S 127.0.0.1:%PORT% -t ."
+start "Web Peminjaman PHP Server" /min cmd /k "cd /d ""%~dp0"" && ""%PHPEXE%"" -S 127.0.0.1:%PORT% -t ."
 
 :openbrowser
 timeout /t 2 /nobreak >nul

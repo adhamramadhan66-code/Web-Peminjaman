@@ -1,4 +1,4 @@
-KAMPUSLY - TSU (LOGIN + DASHBOARD + JADWAL + PEMINJAMAN RUANG)
+WEB PEMINJAMAN - TSU (LOGIN + DASHBOARD + JADWAL + PEMINJAMAN RUANG)
 ================================================================
 
 AKUN DEMO (dibuat otomatis saat pertama kali dibuka)
@@ -9,9 +9,12 @@ Menjadikan seseorang admin: di phpMyAdmin buka database "kampusly" > tabel "peng
 "peran" dari pengguna menjadi admin. Ganti kata sandi demo sebelum dipakai sungguhan.
 
 CARA MENJALANKAN DENGAN LARAGON
-1. Ekstrak ZIP ke  C:\laragon\www\peminjaman  (disarankan tanpa spasi pada nama folder).
+1. Taruh proyek di  C:\laragon\www\Web-Peminjaman  (pakai tanda hubung, JANGAN pakai spasi: nama folder
+   "Web Peminjaman" membuat alamat web menjadi Web%20Peminjaman). Dari GitHub:
+   git clone https://github.com/adhamramadhan66-code/Web-Peminjaman.git Web-Peminjaman
 2. Buka Laragon -> klik "Start All" (Apache + MySQL harus hijau).
-3. Buka  http://localhost/peminjaman/  (atau http://peminjaman.test/ bila auto virtual host aktif).
+3. Buka  http://localhost/Web-Peminjaman/  (atau http://web-peminjaman.test/ bila auto virtual host aktif;
+   untuk login Google pakai http://localhost/... atau https).
 4. Login dengan akun demo. Database "kampusly" + semua tabel dibuat OTOMATIS pada
    akses pertama dan langsung terisi dari data/seed.json (hasil impor file Excel
    DAFTAR PEMAKAIAN RUANG KEGIATAN TSU). Tidak perlu import SQL manual.
@@ -19,6 +22,7 @@ Dengan XAMPP: jalankan Apache + MySQL, taruh folder proyek di htdocs, buka http:
 Alternatif: jalankan.bat (server bawaan PHP di http://127.0.0.1:8000/), MySQL Laragon tetap harus menyala.
 Kredensial MySQL ada di api/db.php (bawaan Laragon: root, tanpa password).
 Ingin SQLite? Ubah DB_DRIVER menjadi 'sqlite' di api/db.php.
+Catatan: nama database tetap "kampusly" (nama teknis, tidak perlu diganti).
 Ingin mengulang dari data Excel? Di phpMyAdmin hapus database "kampusly", lalu buka ulang web.
 
 MENU
